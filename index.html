@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>رابط واتساب وQR للمحلات</title>
+<style>
+  :root{
+    --bg:#eef3ef; --surface:#ffffff; --surface2:#f4f8f5; --ink:#12211a; --muted:#5b6f64;
+    --line:#dce6de; --green:#128c4b; --green-dark:#075e54; --green-bright:#25d366;
+    --green-soft:#e2f5e9; --red:#c0392b; --amber:#9a6a00; --amber-soft:#fdf3d7;
+    --shadow:0 10px 30px rgba(7,60,40,.10);
+    color-scheme:light dark;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0c1410; --surface:#152019; --surface2:#1a2820; --ink:#e9f4ec; --muted:#9db4a6;
+      --line:#27392e; --green:#1fae5c; --green-dark:#0e7a6a; --green-soft:#173527;
+      --red:#ff8a7a; --amber:#ffd166; --amber-soft:#332a12;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Kufi Arabic","Geeza Pro",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{min-height:44px;cursor:pointer}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px 40px}
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:linear-gradient(160deg,#075e54 0%,#0b7a5c 55%,#128c4b 100%);
+    color:#fff; border-radius:0 0 28px 28px; overflow:hidden; position:relative;
+  }
+  .hero-inner{max-width:1060px;margin:0 auto;padding:30px 20px 34px;position:relative;z-index:1}
+  .hero h1{margin:0 0 8px;font-size:clamp(26px,6vw,40px);font-weight:900;line-height:1.25}
+  .hero p{margin:0;font-size:clamp(15px,3.6vw,18px);line-height:1.8;color:#d9f6e3;max-width:560px}
+  .hero .bubble{position:absolute;inset-inline-end:-30px;bottom:-46px;width:210px;height:210px;opacity:.14;z-index:0}
+  .hero-points{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .hero-points span{
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+    padding:6px 14px;border-radius:999px;font-size:13.5px;font-weight:700;
+  }
+
+  /* ---------- layout ---------- */
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:22px;align-items:start}
+  @media (min-width:860px){
+    .grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+    .preview-col{position:sticky;top:18px}
+  }
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px}
+  .card h2{margin:0 0 4px;font-size:19px;font-weight:800}
+  .card .sub{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.7}
+
+  label.field{display:block;font-weight:800;font-size:15px;margin:18px 0 8px}
+  label.field:first-of-type{margin-top:0}
+  .hint{font-size:13px;color:var(--muted);line-height:1.7;margin-top:7px}
+  .hint.error{color:var(--red);font-weight:700}
+  .hint.ok{color:var(--green);font-weight:700}
+  input[type="text"],input[type="tel"],select,textarea{
+    width:100%;background:var(--surface2);border:1.5px solid var(--line);border-radius:14px;
+    padding:13px 15px;font-size:16px;outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  textarea{resize:vertical;min-height:86px;line-height:1.8}
+  input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+  .phone-row{display:flex;gap:10px}
+  .phone-row select{width:148px;flex:0 0 auto}
+  .phone-row input{flex:1;min-width:0;direction:ltr;text-align:left;letter-spacing:.5px;font-weight:700}
+  @media (max-width:420px){.phone-row select{width:128px}}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{
+    border:1.5px solid var(--line);background:var(--surface2);border-radius:999px;
+    padding:8px 16px;font-size:14px;font-weight:700;min-height:40px;
+  }
+  .chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+  .count{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+  .swatches{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:4px}
+  .swatch{
+    width:44px;height:44px;border-radius:50%;border:3px solid transparent;padding:0;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);
+  }
+  .swatch[aria-pressed="true"]{border-color:var(--green);transform:scale(1.08)}
+  .swatch-name{font-size:14px;font-weight:700;color:var(--muted)}
+
+  /* ---------- preview / poster ---------- */
+  .poster{
+    background:#fff;color:#12211a;border-radius:18px;border:1px solid var(--line);
+    overflow:hidden;text-align:center;
+  }
+  .poster-head{background:linear-gradient(160deg,#075e54,#128c4b);color:#fff;padding:18px 16px 14px}
+  .poster-shop{font-size:24px;font-weight:900;line-height:1.35;word-break:break-word}
+  .poster-head .scan{font-size:15px;font-weight:700;color:#c9f5d8;margin-top:2px}
+  .qr-stage{padding:22px 22px 8px;display:flex;justify-content:center}
+  .qr-stage canvas{width:min(300px,100%);height:auto;display:block}
+  .qr-empty{
+    width:min(300px,100%);aspect-ratio:1;border:2.5px dashed #c4d6c9;border-radius:16px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    color:#6b8272;padding:20px;text-align:center;font-weight:700;line-height:1.8;font-size:15px;
+  }
+  .qr-empty svg{width:74px;height:74px;opacity:.55}
+  .poster-number{direction:ltr;font-size:21px;font-weight:900;letter-spacing:1px;padding:8px 12px 20px;color:#075e54;min-height:52px}
+  .density{
+    display:none;margin-top:14px;background:var(--amber-soft);color:var(--amber);
+    border-radius:12px;padding:11px 14px;font-size:13.5px;font-weight:700;line-height:1.8;
+  }
+  .density.show{display:block}
+
+  .link-box{
+    direction:ltr;text-align:left;background:var(--surface2);border:1.5px solid var(--line);
+    border-radius:14px;padding:13px 15px;font-size:13.5px;line-height:1.7;word-break:break-all;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:52px;
+    display:flex;align-items:center;
+  }
+  .link-box.empty{color:var(--muted);font-family:inherit;direction:rtl;text-align:right;font-size:14.5px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .btn{
+    border-radius:14px;border:1.5px solid var(--line);background:var(--surface2);
+    font-weight:800;font-size:15.5px;padding:12px 14px;display:inline-flex;align-items:center;
+    justify-content:center;gap:8px;text-decoration:none;color:var(--ink);text-align:center;
+  }
+  .btn svg{width:19px;height:19px;flex:0 0 auto}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.wide{grid-column:1/-1}
+  .btn:disabled,.btn.disabled{opacity:.45;cursor:not-allowed;pointer-events:none}
+  .btn:active{transform:scale(.985)}
+
+  /* ---------- tips ---------- */
+  .tips{margin-top:18px}
+  .tips ol{margin:6px 0 0;padding-inline-start:22px;line-height:2;font-size:15px}
+  .tips b{color:var(--green-dark)}
+  @media (prefers-color-scheme:dark){.tips b{color:var(--green-bright)}}
+  .privacy{margin-top:16px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.8}
+
+  .toast{
+    position:fixed;inset-inline:0;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:flex;justify-content:center;pointer-events:none;z-index:50;padding:0 16px;
+  }
+  .toast span{
+    background:#12211a;color:#fff;font-weight:800;font-size:15px;padding:13px 24px;border-radius:999px;
+    box-shadow:0 12px 30px rgba(0,0,0,.3);opacity:0;transform:translateY(12px);transition:.25s;
+  }
+  .toast.show span{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="bubble" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
+  <div class="hero-inner">
+    <h1>رابط واتساب وQR لمحلك</h1>
+    <p>اكتب رقم المحل ورسالة جاهزة، وخد رابط يفتح المحادثة على طول وكود QR تطبعُه وتحطُّه على الكاونتر أو الباب. الزبون يمسح بالكاميرا ويكلمك من غير ما يحفظ الرقم.</p>
+    <div class="hero-points">
+      <span>من غير حسابات</span><span>بيشتغل على الموبايل</span><span>صورة جاهزة للطباعة</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+
+    <!-- ===== form ===== -->
+    <section class="card" aria-label="بيانات المحل">
+      <h2>بيانات المحل</h2>
+      <p class="sub">كل حاجة بتتحدث لحظيًا وانت بتكتب.</p>
+
+      <label class="field" for="shop">اسم المحل <span style="color:var(--muted);font-weight:600">(اختياري — بيظهر على صورة الطباعة)</span></label>
+      <input type="text" id="shop" placeholder="مثال: كافيه النيل" maxlength="40" autocomplete="organization" />
+
+      <label class="field" for="phone">رقم واتساب المحل</label>
+      <div class="phone-row">
+        <select id="cc" aria-label="كود الدولة">
+          <option value="20" selected>مصر +20</option>
+          <option value="966">السعودية +966</option>
+          <option value="971">الإمارات +971</option>
+          <option value="965">الكويت +965</option>
+          <option value="974">قطر +974</option>
+          <option value="968">عُمان +968</option>
+          <option value="973">البحرين +973</option>
+          <option value="962">الأردن +962</option>
+          <option value="964">العراق +964</option>
+          <option value="961">لبنان +961</option>
+          <option value="970">فلسطين +970</option>
+          <option value="967">اليمن +967</option>
+          <option value="963">سوريا +963</option>
+          <option value="212">المغرب +212</option>
+          <option value="213">الجزائر +213</option>
+          <option value="216">تونس +216</option>
+          <option value="218">ليبيا +218</option>
+          <option value="249">السودان +249</option>
+        </select>
+        <input type="tel" id="phone" placeholder="0100 123 4567" inputmode="tel" autocomplete="tel" />
+      </div>
+      <div class="hint" id="phoneHint">اكتبه زي ما بتكتبه على الموبايل، بالصفر عادي — إحنا هنظبطه بصيغة دولية.</div>
+
+      <label class="field" for="msg">الرسالة الجاهزة</label>
+      <textarea id="msg" maxlength="300" placeholder="الرسالة اللي هتظهر مكتوبة عند الزبون أول ما يفتح المحادثة"></textarea>
+      <div class="count"><span id="msgCount">0</span> / 300 حرف</div>
+      <div class="chips" id="presets" role="group" aria-label="رسائل جاهزة">
+        <button type="button" class="chip" data-msg="أهلًا، عايز أعمل طلب من المحل.">طلب جديد</button>
+        <button type="button" class="chip" data-msg="أهلًا، ممكن أعرف الأسعار المتاحة؟">استفسار عن الأسعار</button>
+        <button type="button" class="chip" data-msg="أهلًا، عايز أحجز موعد. إيه المواعيد المتاحة؟">حجز موعد</button>
+        <button type="button" class="chip" data-msg="أهلًا، ممكن العنوان بالظبط؟ وهل فيه توصيل؟">العنوان والتوصيل</button>
+        <button type="button" class="chip" data-msg="">من غير رسالة</button>
+      </div>
+
+      <label class="field">لون الـQR</label>
+      <div class="swatches" id="swatches" role="group" aria-label="لون كود QR">
+        <button type="button" class="swatch" data-color="#111111" data-name="أسود" style="background:#111111" aria-label="أسود" aria-pressed="true"></button>
+        <button type="button" class="swatch" data-color="#075e54" data-name="أخضر واتساب" style="background:#075e54" aria-label="أخضر واتساب" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-color="#14335f" data-name="كحلي" style="background:#14335f" aria-label="كحلي" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-color="#6d1420" data-name="عنابي" style="background:#6d1420" aria-label="عنابي" aria-pressed="false"></button>
+        <span class="swatch-name" id="swatchName">أسود — أوضح مسح</span>
+      </div>
+      <div class="hint">الألوان الغامقة بس، عشان الكاميرا تقرا الكود بسرعة.</div>
+    </section>
+
+    <!-- ===== preview ===== -->
+    <section class="preview-col" aria-label="النتيجة">
+      <div class="card">
+        <h2>الكود والرابط</h2>
+        <p class="sub">ده شكل الصورة اللي هتنزّلها وتطبعها.</p>
+
+        <div class="poster">
+          <div class="poster-head">
+            <div class="poster-shop" id="posterShop">اطلب على واتساب</div>
+            <div class="scan">امسح بالكاميرا وكلّمنا على طول</div>
+          </div>
+          <div class="qr-stage">
+            <canvas id="qrCanvas" width="640" height="640" hidden aria-label="كود QR لرابط واتساب"></canvas>
+            <div class="qr-empty" id="qrEmpty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/>
+              </svg>
+              <span>اكتب رقم المحل<br/>وهيظهر الـQR هنا</span>
+            </div>
+          </div>
+          <div class="poster-number" id="posterNumber"></div>
+        </div>
+
+        <div class="density" id="density">الرسالة طويلة فالكود بقى كثيف، والمسح من بعيد أو على ورق صغير ممكن يبقى أصعب. قصّر الرسالة شوية لو هتطبع الكود صغير.</div>
+
+        <label class="field" for="linkBox">رابط واتساب</label>
+        <div class="link-box empty" id="linkBox">الرابط هيظهر هنا بعد كتابة الرقم</div>
+
+        <div class="actions">
+          <button type="button" class="btn primary wide" id="copyBtn" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            نسخ الرابط
+          </button>
+          <button type="button" class="btn" id="posterBtn" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            صورة للطباعة
+          </button>
+          <button type="button" class="btn" id="qrBtn" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+            الـQR بس
+          </button>
+          <a class="btn wide disabled" id="testBtn" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
+            تجربة الرابط على واتساب
+          </a>
+        </div>
+      </div>
+
+      <div class="card tips">
+        <h2>تحطه فين؟</h2>
+        <ol>
+          <li><b>على الكاونتر والباب:</b> اطبع صورة الطباعة وحطها مكان ما الزبون بيقف.</li>
+          <li><b>في بايو إنستجرام وفيسبوك:</b> الصق الرابط مكان رابط الموقع.</li>
+          <li><b>على الشنط والفواتير:</b> نزّل «الـQR بس» وحطه في تصميمك.</li>
+        </ol>
+      </div>
+      <p class="privacy">الرقم والرسالة بيتحولوا لرابط وكود على جهازك بس، ومش بيتبعتوا لأي مكان.</p>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span></div>
+
+<script>
+"use strict";
+/*QR-START*/
+/* مولّد QR مكتوب هنا بالكامل (وضع البايت، إصدارات 1–40) — من غير أي مكتبة خارجية.
+   ecl: 0=L, 1=M, 2=Q, 3=H */
+var QR_ECC_PER_BLOCK = [
+  [-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+  [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+  [-1,13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+  [-1,17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]
+];
+var QR_NUM_BLOCKS = [
+  [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+  [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],
+  [-1,1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],
+  [-1,1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]
+];
+var QR_ECL_FORMAT_BITS = [1, 0, 3, 2]; /* L, M, Q, H */
+
+function qrGfMul(x, y) {
+  var z = 0;
+  for (var i = 7; i >= 0; i--) {
+    z = (z << 1) ^ ((z >>> 7) * 0x11D);
+    if (((y >>> i) & 1) !== 0) z ^= x;
+  }
+  return z & 0xFF;
+}
+function qrRsDivisor(degree) {
+  var result = [];
+  for (var i = 0; i < degree - 1; i++) result.push(0);
+  result.push(1);
+  var root = 1;
+  for (var i2 = 0; i2 < degree; i2++) {
+    for (var j = 0; j < result.length; j++) {
+      result[j] = qrGfMul(result[j], root);
+      if (j + 1 < result.length) result[j] ^= result[j + 1];
+    }
+    root = qrGfMul(root, 0x02);
+  }
+  return result;
+}
+function qrRsRemainder(data, divisor) {
+  var result = divisor.map(function () { return 0; });
+  data.forEach(function (b) {
+    var factor = b ^ result.shift();
+    result.push(0);
+    divisor.forEach(function (coef, i) { result[i] ^= qrGfMul(coef, factor); });
+  });
+  return result;
+}
+function qrRawDataModules(ver) {
+  var result = (16 * ver + 128) * ver + 64;
+  if (ver >= 2) {
+    var numAlign = Math.floor(ver / 7) + 2;
+    result -= (25 * numAlign - 10) * numAlign - 55;
+    if (ver >= 7) result -= 36;
+  }
+  return result;
+}
+function qrDataCodewords(ver, ecl) {
+  return Math.floor(qrRawDataModules(ver) / 8) - QR_ECC_PER_BLOCK[ecl][ver] * QR_NUM_BLOCKS[ecl][ver];
+}
+function qrAlignmentPositions(ver, size) {
+  if (ver === 1) return [];
+  var num = Math.floor(ver / 7) + 2;
+  var step = (ver === 32) ? 26 : Math.floor((ver * 4 + num * 2 + 1) / (num * 2 - 2)) * 2;
+  var result = new Array(num);
+  result[0] = 6;
+  for (var i = num - 1, pos = size - 7; i >= 1; i--, pos -= step) result[i] = pos;
+  return result;
+}
+function qrGetBit(x, i) { return ((x >>> i) & 1) !== 0; }
+
+function qrEncodeMatrix(text, eclWanted, maskWanted, versionWanted) {
+  var bytes = Array.prototype.slice.call(new TextEncoder().encode(text));
+  var ecl = eclWanted, ver = 0, i, j, x, y;
+  function fits(v, e) {
+    var countBits = v <= 9 ? 8 : 16;
+    return 4 + countBits + bytes.length * 8 <= qrDataCodewords(v, e) * 8;
+  }
+  if (versionWanted > 0) {
+    ver = versionWanted;
+    if (!fits(ver, ecl)) return null;
+  } else {
+    for (ver = 1; ver <= 40 && !fits(ver, ecl); ver++) { /* أصغر إصدار يكفي */ }
+    if (ver > 40) return null;
+    while (ecl < 3 && fits(ver, ecl + 1)) ecl++; /* رفع تصحيح الخطأ لو نفس الإصدار يستوعب */
+  }
+  var size = ver * 4 + 17;
+
+  /* ---- تيار البتات ---- */
+  var bits = [];
+  function pushBits(val, len) { for (var k = len - 1; k >= 0; k--) bits.push((val >>> k) & 1); }
+  pushBits(0x4, 4);
+  pushBits(bytes.length, ver <= 9 ? 8 : 16);
+  bytes.forEach(function (b) { pushBits(b, 8); });
+  var dataCapacityBits = qrDataCodewords(ver, ecl) * 8;
+  pushBits(0, Math.min(4, dataCapacityBits - bits.length));
+  pushBits(0, (8 - bits.length % 8) % 8);
+  for (var pad = 0xEC; bits.length < dataCapacityBits; pad ^= 0xEC ^ 0x11) pushBits(pad, 8);
+  var dataCodewords = [];
+  for (i = 0; i < bits.length; i += 8) {
+    var byte = 0;
+    for (j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+    dataCodewords.push(byte);
+  }
+
+  /* ---- تقسيم الكتل وتصحيح الخطأ والتشابك ---- */
+  var numBlocks = QR_NUM_BLOCKS[ecl][ver];
+  var blockEccLen = QR_ECC_PER_BLOCK[ecl][ver];
+  var rawCodewords = Math.floor(qrRawDataModules(ver) / 8);
+  var numShortBlocks = numBlocks - rawCodewords % numBlocks;
+  var shortBlockLen = Math.floor(rawCodewords / numBlocks);
+  var divisor = qrRsDivisor(blockEccLen);
+  var blocks = [], k2 = 0;
+  for (i = 0; i < numBlocks; i++) {
+    var datLen = shortBlockLen - blockEccLen + (i >= numShortBlocks ? 1 : 0);
+    var dat = dataCodewords.slice(k2, k2 + datLen);
+    k2 += datLen;
+    var ecc = qrRsRemainder(dat, divisor);
+    if (i < numShortBlocks) dat.push(0);
+    blocks.push(dat.concat(ecc));
+  }
+  var result = [];
+  for (i = 0; i < blocks[0].length; i++) {
+    for (j = 0; j < blocks.length; j++) {
+      if (i !== shortBlockLen - blockEccLen || j >= numShortBlocks) result.push(blocks[j][i]);
+    }
+  }
+
+  /* ---- رسم الأنماط الوظيفية ---- */
+  var modules = [], isFunction = [];
+  for (y = 0; y < size; y++) {
+    modules.push(new Array(size).fill(false));
+    isFunction.push(new Array(size).fill(false));
+  }
+  function setFunction(xx, yy, dark) {
+    if (0 <= xx && xx < size && 0 <= yy && yy < size) {
+      modules[yy][xx] = dark;
+      isFunction[yy][xx] = true;
+    }
+  }
+  for (i = 0; i < size; i++) { setFunction(6, i, i % 2 === 0); setFunction(i, 6, i % 2 === 0); }
+  function drawFinder(cx, cy) {
+    for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+      var dist = Math.max(Math.abs(dx), Math.abs(dy));
+      setFunction(cx + dx, cy + dy, dist !== 2 && dist !== 4);
+    }
+  }
+  drawFinder(3, 3); drawFinder(size - 4, 3); drawFinder(3, size - 4);
+  var align = qrAlignmentPositions(ver, size);
+  for (i = 0; i < align.length; i++) for (j = 0; j < align.length; j++) {
+    if ((i === 0 && j === 0) || (i === 0 && j === align.length - 1) || (i === align.length - 1 && j === 0)) continue;
+    for (var dy2 = -2; dy2 <= 2; dy2++) for (var dx2 = -2; dx2 <= 2; dx2++)
+      setFunction(align[j] + dx2, align[i] + dy2, Math.max(Math.abs(dx2), Math.abs(dy2)) !== 1);
+  }
+  function drawFormatBits(mods, mask) {
+    var data = QR_ECL_FORMAT_BITS[ecl] << 3 | mask;
+    var rem = data;
+    for (var n = 0; n < 10; n++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    var formatBits = (data << 10 | rem) ^ 0x5412;
+    function set(xx, yy, dark) { mods[yy][xx] = dark; isFunction[yy][xx] = true; }
+    for (var a = 0; a <= 5; a++) set(8, a, qrGetBit(formatBits, a));
+    set(8, 7, qrGetBit(formatBits, 6));
+    set(8, 8, qrGetBit(formatBits, 7));
+    set(7, 8, qrGetBit(formatBits, 8));
+    for (var b = 9; b < 15; b++) set(14 - b, 8, qrGetBit(formatBits, b));
+    for (var c = 0; c < 8; c++) set(size - 1 - c, 8, qrGetBit(formatBits, c));
+    for (var d = 8; d < 15; d++) set(8, size - 15 + d, qrGetBit(formatBits, d));
+    set(8, size - 8, true);
+  }
+  drawFormatBits(modules, 0); /* حجز أماكن بتات التنسيق */
+  if (ver >= 7) {
+    var rem2 = ver;
+    for (i = 0; i < 12; i++) rem2 = (rem2 << 1) ^ ((rem2 >>> 11) * 0x1F25);
+    var versionBits = ver << 12 | rem2;
+    for (i = 0; i < 18; i++) {
+      var bit = qrGetBit(versionBits, i);
+      setFunction(size - 11 + i % 3, Math.floor(i / 3), bit);
+      setFunction(Math.floor(i / 3), size - 11 + i % 3, bit);
+    }
+  }
+
+  /* ---- وضع البيانات متعرجًا ---- */
+  var bitIndex = 0;
+  for (var right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (var vert = 0; vert < size; vert++) {
+      for (j = 0; j < 2; j++) {
+        x = right - j;
+        var upward = ((right + 1) & 2) === 0;
+        y = upward ? size - 1 - vert : vert;
+        if (!isFunction[y][x]) {
+          modules[y][x] = bitIndex < result.length * 8 &&
+            qrGetBit(result[bitIndex >>> 3], 7 - (bitIndex & 7));
+          bitIndex++;
+        }
+      }
+    }
+  }
+
+  /* ---- اختيار القناع الأقل عقوبة ---- */
+  function maskCondition(mask, xx, yy) {
+    switch (mask) {
+      case 0: return (xx + yy) % 2 === 0;
+      case 1: return yy % 2 === 0;
+      case 2: return xx % 3 === 0;
+      case 3: return (xx + yy) % 3 === 0;
+      case 4: return (Math.floor(yy / 2) + Math.floor(xx / 3)) % 2 === 0;
+      case 5: return (xx * yy) % 2 + (xx * yy) % 3 === 0;
+      case 6: return ((xx * yy) % 2 + (xx * yy) % 3) % 2 === 0;
+      case 7: return ((xx + yy) % 2 + (xx * yy) % 3) % 2 === 0;
+    }
+    return false;
+  }
+  function penalty(mods) {
+    var score = 0, runColor, runLen, xx, yy;
+    function runPenalty(len) { return len >= 5 ? 3 + (len - 5) : 0; }
+    for (yy = 0; yy < size; yy++) {
+      runColor = mods[yy][0]; runLen = 1;
+      for (xx = 1; xx < size; xx++) {
+        if (mods[yy][xx] === runColor) runLen++;
+        else { score += runPenalty(runLen); runColor = mods[yy][xx]; runLen = 1; }
+      }
+      score += runPenalty(runLen);
+    }
+    for (xx = 0; xx < size; xx++) {
+      runColor = mods[0][xx]; runLen = 1;
+      for (yy = 1; yy < size; yy++) {
+        if (mods[yy][xx] === runColor) runLen++;
+        else { score += runPenalty(runLen); runColor = mods[yy][xx]; runLen = 1; }
+      }
+      score += runPenalty(runLen);
+    }
+    for (yy = 0; yy < size - 1; yy++) for (xx = 0; xx < size - 1; xx++) {
+      var c = mods[yy][xx];
+      if (c === mods[yy][xx + 1] && c === mods[yy + 1][xx] && c === mods[yy + 1][xx + 1]) score += 3;
+    }
+    var patternA = [1,0,1,1,1,0,1,0,0,0,0], patternB = [0,0,0,0,1,0,1,1,1,0,1];
+    function matches(line, start, pattern) {
+      for (var n = 0; n < 11; n++) if ((line[start + n] ? 1 : 0) !== pattern[n]) return false;
+      return true;
+    }
+    for (yy = 0; yy < size; yy++) for (xx = 0; xx + 11 <= size; xx++)
+      if (matches(mods[yy], xx, patternA) || matches(mods[yy], xx, patternB)) score += 40;
+    for (xx = 0; xx < size; xx++) {
+      var col = [];
+      for (yy = 0; yy < size; yy++) col.push(mods[yy][xx]);
+      for (yy = 0; yy + 11 <= size; yy++)
+        if (matches(col, yy, patternA) || matches(col, yy, patternB)) score += 40;
+    }
+    var dark = 0;
+    mods.forEach(function (row) { row.forEach(function (m) { if (m) dark++; }); });
+    var total = size * size;
+    var k = Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1;
+    score += k * 10;
+    return score;
+  }
+  var best = null, bestMask = 0, bestScore = Infinity;
+  var masksToTry = maskWanted >= 0 ? [maskWanted] : [0,1,2,3,4,5,6,7];
+  masksToTry.forEach(function (mask) {
+    var copy = modules.map(function (row) { return row.slice(); });
+    for (var yy = 0; yy < size; yy++) for (var xx = 0; xx < size; xx++)
+      if (!isFunction[yy][xx] && maskCondition(mask, xx, yy)) copy[yy][xx] = !copy[yy][xx];
+    drawFormatBits(copy, mask);
+    var score = penalty(copy);
+    if (score < bestScore) { bestScore = score; best = copy; bestMask = mask; }
+  });
+  return { size: size, modules: best, version: ver, ecl: ecl, mask: bestMask };
+}
+/*QR-END*/
+
+/*LOGIC-START*/
+function normalizePhone(cc, raw) {
+  var d = String(raw || "")
+    .replace(/[٠-٩]/g, function (ch) { return "٠١٢٣٤٥٦٧٨٩".indexOf(ch); })
+    .replace(/[۰-۹]/g, function (ch) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(ch); })
+    .replace(/\D/g, "");
+  if (d.indexOf("00") === 0) d = d.slice(2);
+  if (d.indexOf(cc) === 0 && d.length >= cc.length + 7) return d; /* مكتوب دولي أصلًا */
+  d = d.replace(/^0+/, "");
+  return cc + d;
+}
+function phoneState(cc, raw) {
+  var digitsOnly = String(raw || "").replace(/\D/g, "");
+  if (!digitsOnly) return { state: "empty" };
+  var full = normalizePhone(cc, raw);
+  var national = full.slice(cc.length);
+  if (full.length > 15 || national.length < 7 || national.length > 12) return { state: "invalid", full: full };
+  return { state: "ok", full: full, national: national };
+}
+function buildWaLink(fullNumber, message) {
+  var link = "https://wa.me/" + fullNumber;
+  var msg = String(message || "").trim();
+  if (msg) link += "?text=" + encodeURIComponent(msg);
+  return link;
+}
+function formatIntl(cc, full) {
+  var national = full.slice(cc.length);
+  var parts = [];
+  for (var i = 0; i < national.length; i += 3) parts.push(national.slice(i, i + 3));
+  if (parts.length > 1 && parts[parts.length - 1].length === 1)
+    parts[parts.length - 2] += parts.pop();
+  return "+" + cc + " " + parts.join(" ");
+}
+/*LOGIC-END*/
+
+/* ================= واجهة الصفحة ================= */
+var $ = function (id) { return document.getElementById(id); };
+var shopEl = $("shop"), ccEl = $("cc"), phoneEl = $("phone"), msgEl = $("msg");
+var current = { link: "", qr: null, full: "", color: "#111111" };
+var toastTimer = null;
+
+function toast(text) {
+  $("toastText").textContent = text;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { $("toast").classList.remove("show"); }, 2400);
+}
+
+function drawQrOnCanvas(canvas, qr, color, pixelSize) {
+  canvas.width = pixelSize; canvas.height = pixelSize;
+  var ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, pixelSize, pixelSize);
+  var total = qr.size + 8; /* هامش أبيض 4 وحدات حوالين الكود */
+  var scale = Math.floor(pixelSize / total);
+  var offset = Math.floor((pixelSize - scale * total) / 2) + scale * 4;
+  ctx.fillStyle = color;
+  for (var y = 0; y < qr.size; y++) for (var x = 0; x < qr.size; x++)
+    if (qr.modules[y][x]) ctx.fillRect(offset + x * scale, offset + y * scale, scale, scale);
+}
+
+function update() {
+  var cc = ccEl.value;
+  var st = phoneState(cc, phoneEl.value);
+  var hint = $("phoneHint");
+  $("msgCount").textContent = msgEl.value.length;
+  $("posterShop").textContent = shopEl.value.trim() || "اطلب على واتساب";
+
+  document.querySelectorAll("#presets .chip").forEach(function (chip) {
+    chip.setAttribute("aria-pressed", chip.getAttribute("data-msg") === msgEl.value ? "true" : "false");
+  });
+
+  var valid = st.state === "ok";
+  if (st.state === "empty") {
+    hint.className = "hint";
+    hint.textContent = "اكتبه زي ما بتكتبه على الموبايل، بالصفر عادي — إحنا هنظبطه بصيغة دولية.";
+  } else if (st.state === "invalid") {
+    hint.className = "hint error";
+    hint.textContent = "الرقم شكله ناقص أو زيادة. راجعه وكمله.";
+  } else {
+    hint.className = "hint ok";
+    hint.innerHTML = 'تمام، الرقم بصيغة دولية: <span dir="ltr" style="unicode-bidi:isolate">' + formatIntl(cc, st.full) + "</span>";
+  }
+
+  current.link = valid ? buildWaLink(st.full, msgEl.value) : "";
+  current.full = valid ? st.full : "";
+  current.qr = valid ? qrEncodeMatrix(current.link, 1, -1, 0) : null;
+
+  var linkBox = $("linkBox");
+  if (valid) {
+    linkBox.textContent = current.link;
+    linkBox.classList.remove("empty");
+  } else {
+    linkBox.textContent = "الرابط هيظهر هنا بعد كتابة الرقم";
+    linkBox.classList.add("empty");
+  }
+
+  var canvas = $("qrCanvas"), empty = $("qrEmpty");
+  if (current.qr) {
+    drawQrOnCanvas(canvas, current.qr, current.color, 720);
+    canvas.hidden = false; empty.hidden = true;
+  } else {
+    canvas.hidden = true; empty.hidden = false;
+  }
+  $("posterNumber").textContent = valid ? formatIntl(cc, st.full) : "";
+  $("density").classList.toggle("show", !!(current.qr && current.qr.version >= 15));
+
+  $("copyBtn").disabled = !valid;
+  $("posterBtn").disabled = !valid;
+  $("qrBtn").disabled = !valid;
+  var testBtn = $("testBtn");
+  testBtn.classList.toggle("disabled", !valid);
+  testBtn.href = valid ? current.link : "#";
+}
+
+function downloadCanvas(canvas, filename) {
+  function save(url) {
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  if (canvas.toBlob) {
+    canvas.toBlob(function (blob) {
+      if (!blob) { save(canvas.toDataURL("image/png")); return; }
+      var url = URL.createObjectURL(blob);
+      save(url);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }, "image/png");
+  } else save(canvas.toDataURL("image/png"));
+}
+
+function makePoster() {
+  var W = 1080, H = 1350;
+  var canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  var ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+
+  var grad = ctx.createLinearGradient(0, 0, W, 330);
+  grad.addColorStop(0, "#075e54"); grad.addColorStop(1, "#128c4b");
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, 330);
+
+  ctx.direction = "rtl"; ctx.textAlign = "center";
+  var shop = shopEl.value.trim() || "اطلب على واتساب";
+  var fontSize = 92;
+  ctx.fillStyle = "#ffffff";
+  do {
+    ctx.font = "900 " + fontSize + "px Tahoma, sans-serif";
+    fontSize -= 6;
+  } while (ctx.measureText(shop).width > W - 120 && fontSize > 40);
+  ctx.fillText(shop, W / 2, 158);
+  ctx.font = "700 52px Tahoma, sans-serif";
+  ctx.fillStyle = "#c9f5d8";
+  ctx.fillText("امسح بالكاميرا وكلّمنا واتساب", W / 2, 252);
+
+  var qrCanvas = document.createElement("canvas");
+  drawQrOnCanvas(qrCanvas, current.qr, current.color, 820);
+  ctx.drawImage(qrCanvas, (W - 820) / 2, 372);
+
+  ctx.direction = "ltr";
+  ctx.font = "900 64px Tahoma, sans-serif";
+  ctx.fillStyle = "#075e54";
+  ctx.fillText(formatIntl(ccEl.value, current.full), W / 2, 1272);
+  return canvas;
+}
+
+$("copyBtn").addEventListener("click", function () {
+  if (!current.link) return;
+  function done() { toast("اتنسخ الرابط — الصقه في البايو أو ابعته للزباين"); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(current.link).then(done, function () { fallbackCopy(); });
+  } else fallbackCopy();
+  function fallbackCopy() {
+    var ta = document.createElement("textarea");
+    ta.value = current.link;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { toast("انسخ الرابط يدويًا من المربع اللي فوق"); }
+    ta.remove();
+  }
+});
+$("posterBtn").addEventListener("click", function () {
+  if (!current.qr) return;
+  downloadCanvas(makePoster(), "whatsapp-qr-poster.png");
+  toast("نزّلت صورة الطباعة — اطبعها وحطها على الكاونتر");
+});
+$("qrBtn").addEventListener("click", function () {
+  if (!current.qr) return;
+  var canvas = document.createElement("canvas");
+  drawQrOnCanvas(canvas, current.qr, current.color, 1024);
+  downloadCanvas(canvas, "whatsapp-qr.png");
+  toast("نزّلت صورة الـQR");
+});
+
+document.querySelectorAll("#presets .chip").forEach(function (chip) {
+  chip.addEventListener("click", function () {
+    msgEl.value = chip.getAttribute("data-msg");
+    update();
+  });
+});
+document.querySelectorAll("#swatches .swatch").forEach(function (sw) {
+  sw.addEventListener("click", function () {
+    document.querySelectorAll("#swatches .swatch").forEach(function (s) { s.setAttribute("aria-pressed", "false"); });
+    sw.setAttribute("aria-pressed", "true");
+    current.color = sw.getAttribute("data-color");
+    $("swatchName").textContent = sw.getAttribute("data-name") + (current.color === "#111111" ? " — أوضح مسح" : "");
+    update();
+  });
+});
+[shopEl, phoneEl, msgEl].forEach(function (el) { el.addEventListener("input", update); });
+ccEl.addEventListener("change", update);
+
+msgEl.value = "أهلًا، عايز أعمل طلب من المحل.";
+update();
+</script>
+</body>
+</html>
