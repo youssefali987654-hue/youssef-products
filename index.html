@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>CV Maker — صانع السيرة الذاتية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f6; --surface:#ffffff; --surface2:#f6f8fb; --ink:#17202e; --muted:#5d6b7f;
+    --line:#dbe2ec; --accent:#1d4e89; --accent-ink:#ffffff; --danger:#b3261e;
+    --radius:14px; --shadow:0 10px 30px rgba(20,35,60,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0e141d; --surface:#17212f; --surface2:#1d2939; --ink:#e8eef6; --muted:#9fb0c4;
+      --line:#2a3a4f; --accent:#4d8fd1; --shadow:0 10px 30px rgba(0,0,0,.45); }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{min-height:40px;cursor:pointer}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto}
+  .brand .mark{width:38px;height:38px;border-radius:10px;background:var(--accent);display:grid;place-items:center;flex:none}
+  .brand h1{font-size:18px;margin:0;line-height:1.2}
+  .brand p{margin:0;font-size:12px;color:var(--muted)}
+  .btn{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:8px 14px;
+    font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .btn.danger{color:var(--danger)}
+  .btn.small{min-height:36px;padding:5px 11px;font-size:13px;border-radius:9px}
+  .lang-toggle{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .lang-toggle button{border:0;background:var(--surface2);padding:8px 16px;font-weight:700;font-size:14px}
+  .lang-toggle button.on{background:var(--accent);color:var(--accent-ink)}
+  .save-state{font-size:12px;color:var(--muted);white-space:nowrap}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:1280px;margin:0 auto;padding:16px}
+  .tabs{display:none;gap:8px;margin-bottom:14px}
+  .tabs button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:11px;
+    font-weight:700;font-size:15px;padding:10px}
+  .tabs button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .grid{display:grid;grid-template-columns:minmax(360px,5fr) 7fr;gap:18px;align-items:start}
+  @media (max-width:900px){
+    .grid{grid-template-columns:1fr}
+    .tabs{display:flex}
+    body.show-preview .editor{display:none}
+    body:not(.show-preview) .preview-col{display:none}
+    .brand p{display:none}
+  }
+
+  /* ---------- editor ---------- */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card>h2{margin:0 0 14px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .card>h2 .n{width:24px;height:24px;border-radius:7px;background:var(--accent);color:#fff;
+    display:grid;place-items:center;font-size:13px;flex:none}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  @media (max-width:560px){.fields{grid-template-columns:1fr}}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:13px;font-weight:600;color:var(--muted)}
+  .field input,.field textarea,.field select{background:var(--surface2);border:1px solid var(--line);
+    border-radius:9px;padding:10px 12px;font-size:15px;width:100%}
+  .field textarea{resize:vertical;min-height:74px;line-height:1.55}
+  .item{border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:12px;background:var(--surface2)}
+  .item-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .item-head strong{font-size:14px}
+  .icon-btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;
+    width:36px;height:36px;min-height:36px;display:grid;place-items:center;color:var(--danger);font-size:16px}
+  .add-btn{width:100%;border:1.5px dashed var(--line);background:transparent;border-radius:11px;
+    padding:11px;font-weight:700;color:var(--accent);font-size:14px}
+  .add-btn:hover{border-color:var(--accent)}
+  .photo-row{display:flex;align-items:center;gap:12px}
+  .photo-thumb{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--line);background:var(--surface2)}
+  .skill-row{display:flex;gap:8px}
+  .skill-row input{flex:1;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:15px;min-width:0}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--line);
+    border-radius:999px;padding:5px 6px 5px 12px;font-size:13.5px;font-weight:600}
+  [dir="ltr"] .chip{padding:5px 12px 5px 6px}
+  .chip button{border:0;background:var(--line);width:24px;height:24px;min-height:24px;border-radius:50%;
+    display:grid;place-items:center;font-size:13px;line-height:1;padding:0}
+  .hint{font-size:12.5px;color:var(--muted);margin:9px 0 0;line-height:1.6}
+  .example-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff4d6;color:#6b5200;
+    border:1px solid #ecd27a;border-radius:12px;padding:11px 14px;margin-bottom:14px;font-size:14px;font-weight:600}
+  @media (prefers-color-scheme: dark){.example-banner{background:#3a3112;color:#f0d98a;border-color:#6b5a1e}}
+  .example-banner .btn{margin-inline-start:auto}
+
+  /* ---------- preview controls ---------- */
+  .preview-col{position:sticky;top:74px}
+  @media (max-width:900px){.preview-col{position:static}}
+  .pv-controls{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:13px 16px;margin-bottom:14px;box-shadow:var(--shadow);
+    display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+  .pv-group{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .pv-group>span{font-size:13px;font-weight:700;color:var(--muted)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{border:0;background:var(--surface2);padding:8px 14px;font-weight:600;font-size:13.5px;min-height:38px}
+  .seg button.on{background:var(--accent);color:var(--accent-ink)}
+  .swatches{display:flex;gap:8px}
+  .swatch{width:34px;height:34px;min-height:34px;border-radius:50%;border:3px solid transparent;padding:0}
+  .swatch.on{border-color:var(--ink)}
+
+  /* ---------- the CV sheet ---------- */
+  .cv-wrap{container-type:inline-size}
+  .cv{background:#fff;color:#1c2733;border-radius:6px;box-shadow:0 14px 44px rgba(15,30,55,.22);
+    overflow:hidden;font-size:2.05cqw;line-height:1.55;min-height:141.4cqw;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cv *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cv h1{margin:0;font-size:4.6cqw;line-height:1.2;font-weight:700}
+  .cv .role{font-size:2.6cqw;font-weight:600;opacity:.92;margin-top:.4cqw}
+  .cv h2{font-size:2.55cqw;margin:0 0 1.6cqw;font-weight:700;letter-spacing:.02em}
+  .cv p{margin:0}
+  .cv .contact{display:flex;flex-wrap:wrap;gap:.6cqw 2.4cqw;font-size:1.95cqw;margin-top:1.6cqw}
+  .cv .contact span{display:inline-flex;align-items:center;gap:.7cqw;direction:ltr;unicode-bidi:plaintext}
+  .cv .contact svg{width:2cqw;height:2cqw;flex:none}
+  .cv .entry{margin-bottom:2.6cqw}
+  .cv .entry:last-child{margin-bottom:0}
+  .cv .entry-top{display:flex;justify-content:space-between;align-items:baseline;gap:2cqw}
+  .cv .entry h3{margin:0;font-size:2.35cqw;font-weight:700}
+  .cv .dates{font-size:1.9cqw;font-weight:600;white-space:nowrap}
+  .cv .org{font-weight:600;font-size:2.1cqw}
+  .cv ul{margin:.8cqw 0 0;padding-inline-start:2.6cqw}
+  .cv li{margin-bottom:.45cqw}
+  .cv .tags{display:flex;flex-wrap:wrap;gap:.9cqw}
+  .cv .tag{border-radius:999px;padding:.55cqw 1.7cqw;font-size:1.95cqw;font-weight:600}
+  .cv .lang-line{display:flex;justify-content:space-between;gap:2cqw;margin-bottom:.9cqw;font-size:2.05cqw}
+  .cv .photo{width:17cqw;height:17cqw;border-radius:50%;object-fit:cover;flex:none}
+  .cv section{margin-bottom:3.4cqw}
+  .cv section:last-child{margin-bottom:0}
+
+  /* classic */
+  .cv.classic .cv-head{color:#fff;padding:5.5cqw 6.5cqw;display:flex;gap:4cqw;align-items:center}
+  .cv.classic .cv-head .photo{border:.55cqw solid rgba(255,255,255,.55)}
+  .cv.classic .cv-body{padding:5cqw 6.5cqw 6cqw}
+  .cv.classic h2,.cv.minimal h2{display:flex;align-items:center;gap:1.8cqw}
+  .cv.classic h2::after,.cv.minimal h2::after{content:"";flex:1;height:.32cqw;border-radius:2px;background:var(--cv-soft)}
+  /* minimal */
+  .cv.minimal .cv-head{padding:6.5cqw 6.5cqw 0;display:flex;gap:4cqw;align-items:center}
+  .cv.minimal .cv-head .photo{border:.4cqw solid var(--cv-soft)}
+  .cv.minimal .role{color:var(--cv-primary)}
+  .cv.minimal .contact{color:#4c5b6c}
+  .cv.minimal .cv-body{padding:4.5cqw 6.5cqw 6cqw}
+  .cv.minimal h2{color:var(--cv-primary);text-transform:uppercase;font-size:2.2cqw;letter-spacing:.14em}
+  /* sidebar */
+  .cv.sidebar{display:grid;grid-template-columns:34% 66%}
+  [dir="rtl"] .cv.sidebar{grid-template-columns:66% 34%}
+  .cv.sidebar .cv-side{color:#fff;padding:5.5cqw 4cqw}
+  .cv.sidebar .cv-side .photo{width:19cqw;height:19cqw;border:.55cqw solid rgba(255,255,255,.55);display:block;margin:0 auto 2.6cqw}
+  .cv.sidebar .cv-side h1{font-size:3.7cqw;text-align:center}
+  .cv.sidebar .cv-side .role{text-align:center;font-size:2.3cqw}
+  .cv.sidebar .cv-side section{margin-top:4cqw}
+  .cv.sidebar .cv-side h2{font-size:2.3cqw;border-bottom:.32cqw solid rgba(255,255,255,.4);padding-bottom:1cqw}
+  .cv.sidebar .cv-side .contact{flex-direction:column;gap:1.3cqw;margin-top:0;font-size:1.9cqw}
+  .cv.sidebar .cv-side .tag{background:rgba(255,255,255,.18);color:#fff}
+  .cv.sidebar .cv-main{padding:5.5cqw 5cqw 6cqw}
+  .cv.sidebar .cv-main h2{color:var(--cv-primary);border-bottom:.32cqw solid var(--cv-soft);padding-bottom:1cqw}
+  .cv .dates{color:var(--cv-primary)}
+  .cv.classic .tag,.cv.minimal .tag{background:var(--cv-soft);color:var(--cv-dark)}
+
+  /* ---------- modal / toast ---------- */
+  .modal-back{position:fixed;inset:0;background:rgba(10,18,30,.55);z-index:60;display:none;place-items:center;padding:18px}
+  .modal-back.open{display:grid}
+  .modal{background:var(--surface);border-radius:16px;padding:22px;max-width:400px;width:100%;box-shadow:var(--shadow)}
+  .modal h3{margin:0 0 8px;font-size:17px}
+  .modal p{margin:0 0 18px;color:var(--muted);font-size:14.5px;line-height:1.6}
+  .modal .row{display:flex;gap:10px}
+  .modal .row .btn{flex:1;justify-content:center}
+  .btn.solid-danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+  .toast{position:fixed;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    inset-inline:0;margin-inline:auto;width:fit-content;max-width:92vw;z-index:70;
+    background:#17202e;color:#fff;border-radius:11px;padding:11px 18px;font-size:14px;font-weight:600;
+    opacity:0;pointer-events:none;transform:translateY(8px);transition:.25s}
+  .toast.show{opacity:1;transform:none}
+
+  footer{max-width:1280px;margin:0 auto;padding:4px 16px 26px;color:var(--muted);font-size:13px;line-height:1.7}
+
+  /* ---------- print: only the sheet ---------- */
+  @media print{
+    @page{size:A4;margin:0}
+    body{background:#fff;padding:0}
+    .topbar,.tabs,.editor,.pv-controls,footer,.toast,.modal-back{display:none !important}
+    .wrap{padding:0;max-width:none}
+    .grid{display:block}
+    .preview-col{display:block !important;position:static}
+    .cv{box-shadow:none;border-radius:0;min-height:297mm;width:210mm}
+    .cv section,.cv .entry{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+      </span>
+      <div>
+        <h1 data-i18n="appTitle">صانع السيرة الذاتية</h1>
+        <p data-i18n="appSub">معاينة حية — اطبع أو احفظ PDF من المتصفح</p>
+      </div>
+    </div>
+    <span class="save-state" id="saveState" aria-live="polite"></span>
+    <div class="lang-toggle" role="group" aria-label="Language / اللغة">
+      <button type="button" id="langAr">عربي</button>
+      <button type="button" id="langEn">EN</button>
+    </div>
+    <button type="button" class="btn" id="exportBtn" data-i18n="export">تصدير نسخة</button>
+    <button type="button" class="btn" id="importBtn" data-i18n="import">استيراد</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <button type="button" class="btn primary" id="printBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      <span data-i18n="print">طباعة / PDF</span>
+    </button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs" role="tablist">
+    <button type="button" id="tabEdit" class="on" data-i18n="tabEdit">تحرير البيانات</button>
+    <button type="button" id="tabPreview" data-i18n="tabPreview">المعاينة</button>
+  </div>
+
+  <div class="grid">
+    <!-- ================= EDITOR ================= -->
+    <div class="editor" id="editor">
+      <div class="example-banner" id="exampleBanner" hidden>
+        <span data-i18n="exampleNote">دي بيانات مثال للتجربة — عدّلها ببياناتك أو امسحها وابدأ من الصفر.</span>
+        <button type="button" class="btn small" id="clearExampleBtn" data-i18n="startFresh">ابدأ من الصفر</button>
+      </div>
+
+      <section class="card">
+        <h2><span class="n">1</span><span data-i18n="personal">البيانات الشخصية</span></h2>
+        <div class="fields">
+          <div class="field"><label for="f-name" data-i18n="fullName">الاسم الكامل</label>
+            <input id="f-name" data-bind="name" autocomplete="name"></div>
+          <div class="field"><label for="f-title" data-i18n="jobTitle">المسمى الوظيفي</label>
+            <input id="f-title" data-bind="title"></div>
+          <div class="field"><label for="f-email" data-i18n="email">البريد الإلكتروني</label>
+            <input id="f-email" data-bind="email" type="email" dir="ltr" autocomplete="email"></div>
+          <div class="field"><label for="f-phone" data-i18n="phone">رقم الهاتف</label>
+            <input id="f-phone" data-bind="phone" type="tel" dir="ltr" autocomplete="tel"></div>
+          <div class="field"><label for="f-city" data-i18n="city">المدينة / الدولة</label>
+            <input id="f-city" data-bind="city"></div>
+          <div class="field"><label for="f-link" data-i18n="link">رابط (لينكدإن / موقعك)</label>
+            <input id="f-link" data-bind="link" dir="ltr" placeholder="linkedin.com/in/…"></div>
+          <div class="field full"><label for="f-summary" data-i18n="summary">نبذة مختصرة عنك</label>
+            <textarea id="f-summary" data-bind="summary" rows="3"></textarea></div>
+          <div class="field full">
+            <label data-i18n="photo">الصورة الشخصية (اختياري)</label>
+            <div class="photo-row">
+              <img class="photo-thumb" id="photoThumb" alt="" hidden>
+              <button type="button" class="btn small" id="photoBtn" data-i18n="choosePhoto">اختر صورة</button>
+              <button type="button" class="btn small danger" id="photoRemove" data-i18n="removePhoto" hidden>حذف الصورة</button>
+              <input type="file" id="photoFile" accept="image/*" hidden>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">2</span><span data-i18n="experience">الخبرة العملية</span></h2>
+        <div id="expList"></div>
+        <button type="button" class="add-btn" id="addExp" data-i18n="addExp">+ إضافة وظيفة</button>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">3</span><span data-i18n="education">التعليم</span></h2>
+        <div id="eduList"></div>
+        <button type="button" class="add-btn" id="addEdu" data-i18n="addEdu">+ إضافة مؤهل</button>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">4</span><span data-i18n="skills">المهارات</span></h2>
+        <div class="skill-row">
+          <input id="skillInput" data-i18n-ph="skillPh" placeholder="اكتب مهارة واضغط Enter">
+          <button type="button" class="btn" id="addSkill" data-i18n="add">إضافة</button>
+        </div>
+        <div class="chips" id="skillChips"></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="n">5</span><span data-i18n="languages">اللغات</span></h2>
+        <div id="langList"></div>
+        <button type="button" class="add-btn" id="addLang" data-i18n="addLang">+ إضافة لغة</button>
+        <p class="hint" data-i18n="autosaveHint">بياناتك بتتحفظ تلقائيًا على جهازك، و«تصدير نسخة» بيحفظ ملف تقدر ترجع له من أي جهاز.</p>
+      </section>
+
+      <button type="button" class="btn danger" id="clearBtn" data-i18n="clearAll">مسح كل البيانات</button>
+    </div>
+
+    <!-- ================= PREVIEW ================= -->
+    <div class="preview-col">
+      <div class="pv-controls">
+        <div class="pv-group"><span data-i18n="layout">التخطيط</span>
+          <div class="seg" id="layoutSeg">
+            <button type="button" data-layout="classic" data-i18n="layoutClassic">كلاسيك</button>
+            <button type="button" data-layout="sidebar" data-i18n="layoutSidebar">عمود جانبي</button>
+            <button type="button" data-layout="minimal" data-i18n="layoutMinimal">بسيط</button>
+          </div>
+        </div>
+        <div class="pv-group"><span data-i18n="color">اللون</span>
+          <div class="swatches" id="swatches"></div>
+        </div>
+      </div>
+      <div class="cv-wrap"><div class="cv classic" id="cvSheet"></div></div>
+      <p class="hint" data-i18n="pdfHint">للحفظ PDF: دوس «طباعة / PDF» واختر «حفظ كـ PDF» وجهةً للطباعة، وفعّل «رسومات الخلفية» عشان الألوان تظهر.</p>
+    </div>
+  </div>
+</div>
+
+<footer data-i18n="footer">سيرتك بتتجهز على جهازك مباشرة — راجع البيانات كويس قبل ما تبعتها لأي جهة توظيف.</footer>
+
+<div class="modal-back" id="clearModal" role="dialog" aria-modal="true" aria-labelledby="clearTitle">
+  <div class="modal">
+    <h3 id="clearTitle" data-i18n="clearTitle">مسح كل البيانات؟</h3>
+    <p data-i18n="clearBody">هتتمسح كل اللي كتبته وتبدأ سيرة جديدة فاضية. لو عايز تحتفظ بنسخة، صدّرها الأول.</p>
+    <div class="row">
+      <button type="button" class="btn" id="clearCancel" data-i18n="cancel">إلغاء</button>
+      <button type="button" class="btn solid-danger" id="clearConfirm" data-i18n="clearConfirm">أيوه، امسح الكل</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= i18n ================= */
+var STR = {
+  ar: {
+    appTitle:"صانع السيرة الذاتية", appSub:"معاينة حية — اطبع أو احفظ PDF من المتصفح",
+    export:"تصدير نسخة", import:"استيراد", print:"طباعة / PDF",
+    tabEdit:"تحرير البيانات", tabPreview:"المعاينة",
+    exampleNote:"دي بيانات مثال للتجربة — عدّلها ببياناتك أو امسحها وابدأ من الصفر.",
+    startFresh:"ابدأ من الصفر",
+    personal:"البيانات الشخصية", fullName:"الاسم الكامل", jobTitle:"المسمى الوظيفي",
+    email:"البريد الإلكتروني", phone:"رقم الهاتف", city:"المدينة / الدولة",
+    link:"رابط (لينكدإن / موقعك)", summary:"نبذة مختصرة عنك",
+    photo:"الصورة الشخصية (اختياري)", choosePhoto:"اختر صورة", removePhoto:"حذف الصورة",
+    experience:"الخبرة العملية", education:"التعليم", skills:"المهارات", languages:"اللغات",
+    addExp:"+ إضافة وظيفة", addEdu:"+ إضافة مؤهل", addLang:"+ إضافة لغة", add:"إضافة",
+    skillPh:"اكتب مهارة واضغط Enter",
+    autosaveHint:"بياناتك بتتحفظ تلقائيًا على جهازك، و«تصدير نسخة» بيحفظ ملف تقدر ترجع له من أي جهاز.",
+    clearAll:"مسح كل البيانات", layout:"التخطيط", color:"اللون",
+    layoutClassic:"كلاسيك", layoutSidebar:"عمود جانبي", layoutMinimal:"بسيط",
+    pdfHint:"للحفظ PDF: دوس «طباعة / PDF» واختر «حفظ كـ PDF» وجهةً للطباعة، وفعّل «رسومات الخلفية» عشان الألوان تظهر.",
+    footer:"سيرتك بتتجهز على جهازك مباشرة — راجع البيانات كويس قبل ما تبعتها لأي جهة توظيف.",
+    clearTitle:"مسح كل البيانات؟",
+    clearBody:"هتتمسح كل اللي كتبته وتبدأ سيرة جديدة فاضية. لو عايز تحتفظ بنسخة، صدّرها الأول.",
+    cancel:"إلغاء", clearConfirm:"أيوه، امسح الكل",
+    role:"المسمى الوظيفي", company:"الشركة / الجهة", degree:"المؤهل / الشهادة", school:"الجامعة / المدرسة",
+    start:"من", end:"إلى", descExp:"المهام والإنجازات (كل سطر نقطة)", descEdu:"تفاصيل إضافية (اختياري)",
+    langName:"اللغة", langLevel:"المستوى",
+    expItem:"وظيفة", eduItem:"مؤهل", langItem:"لغة", remove:"حذف",
+    present:"حتى الآن", startPh:"2022", endPh:"حتى الآن",
+    cvSummary:"النبذة المهنية", cvExperience:"الخبرة العملية", cvEducation:"التعليم",
+    cvSkills:"المهارات", cvLanguages:"اللغات", cvContact:"بيانات التواصل",
+    yourName:"اسمك هنا", yourTitle:"مسماك الوظيفي",
+    saved:"اتحفظ تلقائيًا ✓", exported:"اتصدّرت نسخة من سيرتك ✓", imported:"اتستوردت البيانات ✓",
+    importFail:"الملف ده مش نسخة سيرة صالحة", cleared:"اتمسحت البيانات — ابدأ سيرتك",
+    themeNames:{navy:"كحلي",teal:"أخضر زمردي",burgundy:"عنابي",purple:"بنفسجي",charcoal:"فحمي",rust:"برتقالي محروق"}
+  },
+  en: {
+    appTitle:"CV Maker", appSub:"Live preview — print or save as PDF from your browser",
+    export:"Export copy", import:"Import", print:"Print / PDF",
+    tabEdit:"Edit details", tabPreview:"Preview",
+    exampleNote:"This is sample data to try things out — edit it with your own details or clear it and start fresh.",
+    startFresh:"Start fresh",
+    personal:"Personal details", fullName:"Full name", jobTitle:"Job title",
+    email:"Email", phone:"Phone number", city:"City / Country",
+    link:"Link (LinkedIn / website)", summary:"Professional summary",
+    photo:"Photo (optional)", choosePhoto:"Choose photo", removePhoto:"Remove photo",
+    experience:"Work experience", education:"Education", skills:"Skills", languages:"Languages",
+    addExp:"+ Add a job", addEdu:"+ Add education", addLang:"+ Add a language", add:"Add",
+    skillPh:"Type a skill and press Enter",
+    autosaveHint:"Your details save automatically on this device. “Export copy” downloads a file you can restore on any device.",
+    clearAll:"Clear everything", layout:"Layout", color:"Color",
+    layoutClassic:"Classic", layoutSidebar:"Sidebar", layoutMinimal:"Minimal",
+    pdfHint:"To save a PDF: tap “Print / PDF”, choose “Save as PDF” as the destination, and enable “Background graphics” so colors show.",
+    footer:"Your CV is prepared right on your device — double-check every detail before sending it to an employer.",
+    clearTitle:"Clear everything?",
+    clearBody:"Everything you typed will be deleted and you'll start a blank CV. Export a copy first if you want to keep one.",
+    cancel:"Cancel", clearConfirm:"Yes, clear all",
+    role:"Job title", company:"Company / Organisation", degree:"Degree / Certificate", school:"University / School",
+    start:"From", end:"To", descExp:"Responsibilities & achievements (one bullet per line)", descEdu:"Extra details (optional)",
+    langName:"Language", langLevel:"Level",
+    expItem:"Job", eduItem:"Qualification", langItem:"Language", remove:"Remove",
+    present:"Present", startPh:"2022", endPh:"Present",
+    cvSummary:"Professional Summary", cvExperience:"Work Experience", cvEducation:"Education",
+    cvSkills:"Skills", cvLanguages:"Languages", cvContact:"Contact",
+    yourName:"Your name", yourTitle:"Your job title",
+    saved:"Saved automatically ✓", exported:"Your CV copy was exported ✓", imported:"Data imported ✓",
+    importFail:"That file is not a valid CV copy", cleared:"Cleared — start your CV",
+    themeNames:{navy:"Navy",teal:"Teal",burgundy:"Burgundy",purple:"Purple",charcoal:"Charcoal",rust:"Burnt orange"}
+  }
+};
+
+/* ================= themes ================= */
+var THEMES = {
+  navy:     {primary:"#1d4e89", dark:"#14365f", soft:"#dbe7f4"},
+  teal:     {primary:"#0f766e", dark:"#0a544e", soft:"#d3ece9"},
+  burgundy: {primary:"#8a2432", dark:"#5f1622", soft:"#f3dde0"},
+  purple:   {primary:"#5b3a9e", dark:"#3f2870", soft:"#e4dcf5"},
+  charcoal: {primary:"#374151", dark:"#1f2937", soft:"#e2e6ec"},
+  rust:     {primary:"#b45309", dark:"#7c3a06", soft:"#f7e3cd"}
+};
+
+/* ================= state ================= */
+var STORE_KEY = "cv-maker-v1";
+function blankState(lang){
+  return { lang:lang||"ar", theme:"navy", layout:"classic", isExample:false,
+    personal:{name:"",title:"",email:"",phone:"",city:"",link:"",summary:"",photo:""},
+    experience:[{role:"",company:"",city:"",start:"",end:"",desc:""}],
+    education:[{degree:"",school:"",city:"",start:"",end:"",desc:""}],
+    skills:[], languages:[{name:"",level:""}] };
+}
+function exampleState(){
+  var s = blankState("ar"); s.isExample = true;
+  s.personal = { name:"أحمد محمد الشريف", title:"أخصائي خدمة عملاء ومبيعات",
+    email:"ahmed.elsherif@email.com", phone:"+20 100 000 0000", city:"الإسكندرية، مصر",
+    link:"linkedin.com/in/ahmed-elsherif",
+    summary:"أخصائي خدمة عملاء بخبرة 4 سنين في الرد على العملاء وحل المشكلات بسرعة وهدوء، ومتابعة الطلبات حتى الإغلاق. أجيد العمل تحت ضغط وبناء علاقة ثقة مع العميل تنعكس على مبيعات متكررة.",
+    photo:"" };
+  s.experience = [
+    { role:"أخصائي خدمة عملاء أول", company:"شركة النور للتجارة", city:"الإسكندرية", start:"2022", end:"حتى الآن",
+      desc:"الرد على أكثر من 60 عميلًا يوميًا عبر الهاتف وواتساب بمتوسط تقييم رضا 4.8 من 5\nتدريب 5 موظفين جدد على أسلوب التعامل ونظام إدارة الطلبات\nتقليل زمن حل الشكاوى من يومين إلى أقل من 6 ساعات" },
+    { role:"مندوب مبيعات", company:"محلات المدينة", city:"الإسكندرية", start:"2020", end:"2022",
+      desc:"تحقيق 115% من المستهدف الشهري في 8 شهور متتالية\nمتابعة العملاء بعد البيع وزيادة المبيعات المتكررة بنسبة 20%" }
+  ];
+  s.education = [
+    { degree:"بكالوريوس تجارة — إدارة أعمال", school:"جامعة الإسكندرية", city:"", start:"2016", end:"2020",
+      desc:"تقدير عام جيد جدًا" }
+  ];
+  s.skills = ["خدمة العملاء","حل المشكلات","إكسل وورد","إدارة الوقت","البيع والإقناع","كتابة رسائل احترافية"];
+  s.languages = [ {name:"العربية",level:"اللغة الأم"}, {name:"الإنجليزية",level:"جيد جدًا"} ];
+  return s;
+}
+function validPhoto(v){
+  return (typeof v === "string" &&
+    /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(v)) ? v : "";
+}
+function sanitize(s){
+  if (!s || typeof s !== "object" || !s.personal) return exampleState();
+  s.lang = s.lang === "en" ? "en" : "ar";
+  if (!THEMES[s.theme]) s.theme = "navy";
+  if (["classic","sidebar","minimal"].indexOf(s.layout) === -1) s.layout = "classic";
+  s.personal.photo = validPhoto(s.personal.photo);
+  ["experience","education","languages"].forEach(function(k){
+    if (!Array.isArray(s[k])) s[k] = [];
+    s[k] = s[k].filter(function(it){ return it && typeof it === "object"; });
+  });
+  if (!Array.isArray(s.skills)) s.skills = [];
+  s.skills = s.skills.filter(function(x){ return typeof x === "string"; });
+  return s;
+}
+var state;
+try {
+  var raw = localStorage.getItem(STORE_KEY);
+  state = raw ? sanitize(JSON.parse(raw)) : exampleState();
+} catch(e){ state = exampleState(); }
+
+function t(){ return STR[state.lang] || STR.ar; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function $(id){ return document.getElementById(id); }
+
+/* ================= save ================= */
+var saveTimer = null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){}
+    $("saveState").textContent = t().saved;
+  }, 350);
+}
+function changed(){ state.isExample = state.isExample && false; syncExampleBanner(); renderPreview(); save(); }
+function syncExampleBanner(){ $("exampleBanner").hidden = !state.isExample; }
+
+/* ================= toast ================= */
+var toastTimer = null;
+function toast(msg){
+  var el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+}
+
+/* ================= editor rendering ================= */
+function fieldHtml(label, attrs, value, ph){
+  return '<div class="field"><label>'+esc(label)+'</label><input '+attrs+' value="'+esc(value)+'"'+
+    (ph?' placeholder="'+esc(ph)+'"':'')+'></div>';
+}
+function renderList(kind){
+  var L = t(), list = state[kind], box = $(kind==="experience"?"expList":kind==="education"?"eduList":"langList");
+  var html = "";
+  list.forEach(function(it,i){
+    var title = kind==="experience" ? L.expItem+" "+(i+1) : kind==="education" ? L.eduItem+" "+(i+1) : L.langItem+" "+(i+1);
+    html += '<div class="item"><div class="item-head"><strong>'+esc(title)+'</strong>'+
+      '<button type="button" class="icon-btn" data-remove="'+kind+':'+i+'" aria-label="'+esc(L.remove)+'">✕</button></div><div class="fields">';
+    if (kind==="experience"){
+      html += fieldHtml(L.role,'data-f="experience:'+i+':role"',it.role)
+            + fieldHtml(L.company,'data-f="experience:'+i+':company"',it.company)
+            + fieldHtml(L.city,'data-f="experience:'+i+':city"',it.city)
+            + fieldHtml(L.start,'data-f="experience:'+i+':start"',it.start,L.startPh)
+            + fieldHtml(L.end,'data-f="experience:'+i+':end"',it.end,L.endPh)
+            + '<div class="field full"><label>'+esc(L.descExp)+'</label><textarea rows="3" data-f="experience:'+i+':desc">'+esc(it.desc)+'</textarea></div>';
+    } else if (kind==="education"){
+      html += fieldHtml(L.degree,'data-f="education:'+i+':degree"',it.degree)
+            + fieldHtml(L.school,'data-f="education:'+i+':school"',it.school)
+            + fieldHtml(L.city,'data-f="education:'+i+':city"',it.city)
+            + fieldHtml(L.start,'data-f="education:'+i+':start"',it.start,L.startPh)
+            + fieldHtml(L.end,'data-f="education:'+i+':end"',it.end,L.endPh)
+            + '<div class="field full"><label>'+esc(L.descEdu)+'</label><textarea rows="2" data-f="education:'+i+':desc">'+esc(it.desc)+'</textarea></div>';
+    } else {
+      html += fieldHtml(L.langName,'data-f="languages:'+i+':name"',it.name)
+            + fieldHtml(L.langLevel,'data-f="languages:'+i+':level"',it.level);
+    }
+    html += '</div></div>';
+  });
+  box.innerHTML = html;
+}
+function renderSkills(){
+  $("skillChips").innerHTML = state.skills.map(function(s,i){
+    return '<span class="chip">'+esc(s)+'<button type="button" data-skill-remove="'+i+'" aria-label="'+esc(t().remove)+'">✕</button></span>';
+  }).join("");
+}
+function renderEditor(){
+  document.querySelectorAll("[data-bind]").forEach(function(el){
+    el.value = state.personal[el.getAttribute("data-bind")] || "";
+  });
+  renderList("experience"); renderList("education"); renderList("languages"); renderSkills();
+  var hasPhoto = !!state.personal.photo;
+  $("photoThumb").hidden = !hasPhoto;
+  if (hasPhoto) $("photoThumb").src = state.personal.photo;
+  $("photoRemove").hidden = !hasPhoto;
+  syncExampleBanner();
+}
+
+/* ================= CV preview ================= */
+var ICONS = {
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.9.7a2 2 0 0 1 1.6 2z"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
+};
+function contactHtml(){
+  var p = state.personal, out = [];
+  if (p.email) out.push('<span>'+ICONS.mail+esc(p.email)+'</span>');
+  if (p.phone) out.push('<span>'+ICONS.phone+esc(p.phone)+'</span>');
+  if (p.city)  out.push('<span>'+ICONS.pin+'<bdi>'+esc(p.city)+'</bdi></span>');
+  if (p.link)  out.push('<span>'+ICONS.link+esc(p.link)+'</span>');
+  return out.length ? '<div class="contact">'+out.join("")+'</div>' : "";
+}
+function bullets(desc){
+  var lines = String(desc||"").split("\n").map(function(s){return s.trim();}).filter(Boolean);
+  if (!lines.length) return "";
+  if (lines.length === 1) return '<p>'+esc(lines[0])+'</p>';
+  return '<ul>'+lines.map(function(l){return '<li>'+esc(l)+'</li>';}).join("")+'</ul>';
+}
+function dates(it){
+  var d = [it.start,it.end].filter(function(x){return String(x||"").trim();}).join(" – ");
+  return d ? '<span class="dates">'+esc(d)+'</span>' : "";
+}
+function entriesHtml(kind){
+  var items = state[kind].filter(function(it){
+    return Object.keys(it).some(function(k){ return String(it[k]||"").trim(); });
+  });
+  if (!items.length) return "";
+  return items.map(function(it){
+    var head = kind==="experience" ? it.role : it.degree;
+    var org  = kind==="experience" ? it.company : it.school;
+    var orgLine = [org,it.city].filter(function(x){return String(x||"").trim();}).join(" — ");
+    return '<div class="entry"><div class="entry-top"><h3>'+esc(head||org)+'</h3>'+dates(it)+'</div>'+
+      (head && orgLine ? '<div class="org">'+esc(orgLine)+'</div>' : "") + bullets(it.desc) + '</div>';
+  }).join("");
+}
+function sectionHtml(title, inner){
+  return inner ? '<section><h2>'+esc(title)+'</h2>'+inner+'</section>' : "";
+}
+function skillsHtml(){
+  if (!state.skills.length) return "";
+  return '<div class="tags">'+state.skills.map(function(s){return '<span class="tag">'+esc(s)+'</span>';}).join("")+'</div>';
+}
+function langsHtml(){
+  var items = state.languages.filter(function(l){ return String(l.name||"").trim(); });
+  if (!items.length) return "";
+  return items.map(function(l){
+    return '<div class="lang-line"><strong>'+esc(l.name)+'</strong><span>'+esc(l.level)+'</span></div>';
+  }).join("");
+}
+function renderPreview(){
+  var L = t(), p = state.personal, th = THEMES[state.theme] || THEMES.navy;
+  var sheet = $("cvSheet");
+  sheet.className = "cv " + state.layout;
+  sheet.style.setProperty("--cv-primary", th.primary);
+  sheet.style.setProperty("--cv-dark", th.dark);
+  sheet.style.setProperty("--cv-soft", th.soft);
+  var safePhoto = validPhoto(p.photo);
+  var photo = safePhoto ? '<img class="photo" src="'+esc(safePhoto)+'" alt="">' : "";
+  var nameTitle = '<div><h1>'+esc(p.name || L.yourName)+'</h1>'+
+    (p.title ? '<div class="role">'+esc(p.title)+'</div>' : '<div class="role">'+esc(L.yourTitle)+'</div>');
+  var summary = sectionHtml(L.cvSummary, p.summary ? '<p>'+esc(p.summary)+'</p>' : "");
+  var exp = sectionHtml(L.cvExperience, entriesHtml("experience"));
+  var edu = sectionHtml(L.cvEducation, entriesHtml("education"));
+  var skills = sectionHtml(L.cvSkills, skillsHtml());
+  var langs = sectionHtml(L.cvLanguages, langsHtml());
+
+  if (state.layout === "sidebar"){
+    var side = '<div class="cv-side" style="background:'+th.primary+'">'+photo+
+      '<h1>'+esc(p.name || L.yourName)+'</h1>'+
+      '<div class="role">'+esc(p.title || L.yourTitle)+'</div>'+
+      sectionHtml(L.cvContact, contactHtml()) + skills + langs + '</div>';
+    var main = '<div class="cv-main">'+summary+exp+edu+'</div>';
+    sheet.innerHTML = state.lang === "ar" ? main + side : side + main;
+  } else if (state.layout === "minimal"){
+    sheet.innerHTML = '<div class="cv-head">'+photo+nameTitle+contactHtml()+'</div></div>'+
+      '<div class="cv-body">'+summary+exp+edu+skills+langs+'</div>';
+  } else {
+    sheet.innerHTML = '<div class="cv-head" style="background:'+th.primary+'">'+photo+
+      nameTitle+contactHtml()+'</div></div>'+
+      '<div class="cv-body">'+summary+exp+edu+skills+langs+'</div>';
+  }
+  /* controls state */
+  document.querySelectorAll("#layoutSeg button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-layout") === state.layout);
+  });
+  document.querySelectorAll("#swatches .swatch").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-theme") === state.theme);
+  });
+}
+
+/* ================= language ================= */
+function applyLang(){
+  var L = t();
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var k = el.getAttribute("data-i18n"); if (L[k]) el.textContent = L[k];
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+    var k = el.getAttribute("data-i18n-ph"); if (L[k]) el.placeholder = L[k];
+  });
+  $("langAr").classList.toggle("on", state.lang === "ar");
+  $("langEn").classList.toggle("on", state.lang === "en");
+  document.querySelectorAll("#swatches .swatch").forEach(function(b){
+    b.title = L.themeNames[b.getAttribute("data-theme")] || "";
+    b.setAttribute("aria-label", b.title);
+  });
+  renderEditor(); renderPreview();
+}
+
+/* ================= events ================= */
+document.querySelectorAll("[data-bind]").forEach(function(el){
+  el.addEventListener("input", function(){
+    state.personal[el.getAttribute("data-bind")] = el.value; changed();
+  });
+});
+$("editor").addEventListener("input", function(e){
+  var f = e.target.getAttribute && e.target.getAttribute("data-f");
+  if (!f) return;
+  var parts = f.split(":");
+  state[parts[0]][+parts[1]][parts[2]] = e.target.value;
+  changed();
+});
+$("editor").addEventListener("click", function(e){
+  var rm = e.target.getAttribute && e.target.getAttribute("data-remove");
+  if (rm){
+    var parts = rm.split(":");
+    state[parts[0]].splice(+parts[1],1);
+    renderList(parts[0]); changed(); return;
+  }
+  var sr = e.target.getAttribute && e.target.getAttribute("data-skill-remove");
+  if (sr !== null && sr !== undefined && sr !== ""){
+    state.skills.splice(+sr,1); renderSkills(); changed();
+  }
+});
+$("addExp").addEventListener("click", function(){
+  state.experience.push({role:"",company:"",city:"",start:"",end:"",desc:""});
+  renderList("experience"); changed();
+});
+$("addEdu").addEventListener("click", function(){
+  state.education.push({degree:"",school:"",city:"",start:"",end:"",desc:""});
+  renderList("education"); changed();
+});
+$("addLang").addEventListener("click", function(){
+  state.languages.push({name:"",level:""});
+  renderList("languages"); changed();
+});
+function addSkill(){
+  var v = $("skillInput").value.trim();
+  if (!v) return;
+  v.split(/[,،]/).map(function(s){return s.trim();}).filter(Boolean).forEach(function(s){
+    if (state.skills.indexOf(s) === -1) state.skills.push(s);
+  });
+  $("skillInput").value = ""; renderSkills(); changed();
+}
+$("addSkill").addEventListener("click", addSkill);
+$("skillInput").addEventListener("keydown", function(e){
+  if (e.key === "Enter"){ e.preventDefault(); addSkill(); }
+});
+
+/* photo: downscale before storing */
+$("photoBtn").addEventListener("click", function(){ $("photoFile").click(); });
+$("photoRemove").addEventListener("click", function(){
+  state.personal.photo = ""; renderEditor(); changed();
+});
+$("photoFile").addEventListener("change", function(){
+  var file = this.files && this.files[0]; this.value = "";
+  if (!file) return;
+  var img = new Image(), url = URL.createObjectURL(file);
+  img.onload = function(){
+    var max = 420, scale = Math.min(1, max / Math.max(img.width, img.height));
+    var c = document.createElement("canvas");
+    c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    state.personal.photo = c.toDataURL("image/jpeg", .85);
+    renderEditor(); changed();
+  };
+  img.src = url;
+});
+
+/* layout + theme */
+$("layoutSeg").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-layout]"); if (!b) return;
+  state.layout = b.getAttribute("data-layout"); renderPreview(); save();
+});
+(function buildSwatches(){
+  $("swatches").innerHTML = Object.keys(THEMES).map(function(k){
+    return '<button type="button" class="swatch" data-theme="'+k+'" style="background:'+THEMES[k].primary+'"></button>';
+  }).join("");
+})();
+$("swatches").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-theme]"); if (!b) return;
+  state.theme = b.getAttribute("data-theme"); renderPreview(); save();
+});
+
+/* language toggle */
+$("langAr").addEventListener("click", function(){ state.lang="ar"; applyLang(); save(); });
+$("langEn").addEventListener("click", function(){ state.lang="en"; applyLang(); save(); });
+
+/* mobile tabs */
+$("tabEdit").addEventListener("click", function(){
+  document.body.classList.remove("show-preview");
+  $("tabEdit").classList.add("on"); $("tabPreview").classList.remove("on");
+});
+$("tabPreview").addEventListener("click", function(){
+  document.body.classList.add("show-preview");
+  $("tabPreview").classList.add("on"); $("tabEdit").classList.remove("on");
+});
+
+/* print */
+$("printBtn").addEventListener("click", function(){ window.print(); });
+
+/* export / import */
+$("exportBtn").addEventListener("click", function(){
+  var blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "my-cv.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  toast(t().exported);
+});
+$("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+$("importFile").addEventListener("change", function(){
+  var file = this.files && this.files[0]; this.value = "";
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try {
+      var data = JSON.parse(reader.result);
+      if (!data || !data.personal || !Array.isArray(data.experience)) throw new Error("bad");
+      var base = blankState(data.lang === "en" ? "en" : "ar");
+      state = Object.assign(base, data);
+      state.personal = Object.assign(base.personal, data.personal);
+      state = sanitize(state);
+      applyLang(); save(); toast(t().imported);
+    } catch(e){ toast(t().importFail); }
+  };
+  reader.readAsText(file);
+});
+
+/* clear */
+function doClear(){
+  var lang = state.lang;
+  state = blankState(lang);
+  applyLang(); save(); toast(t().cleared);
+  $("clearModal").classList.remove("open");
+}
+$("clearBtn").addEventListener("click", function(){ $("clearModal").classList.add("open"); });
+$("clearExampleBtn").addEventListener("click", doClear);
+$("clearCancel").addEventListener("click", function(){ $("clearModal").classList.remove("open"); });
+$("clearConfirm").addEventListener("click", doClear);
+$("clearModal").addEventListener("click", function(e){
+  if (e.target === this) this.classList.remove("open");
+});
+
+/* init */
+applyLang();
+</script>
+</body>
+</html>
