@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ملك ضربات الجزاء | Penalty King</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#07130c;color:#fff;overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column}
+#hud{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:linear-gradient(180deg,#0d2b18,#07130c);z-index:3}
+.pill{background:#ffffff1a;border:1px solid #ffffff33;border-radius:999px;padding:6px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+button{background:#ffd23f;color:#1a1a1a;border:0;border-radius:999px;padding:8px 16px;font-weight:800;font-size:15px;cursor:pointer}
+button:active{transform:scale(.96)}
+#game{flex:1;width:100%;touch-action:none;display:block}
+#msg{position:absolute;top:18%;left:0;right:0;text-align:center;font-size:clamp(34px,9vw,64px);font-weight:900;text-shadow:0 4px 18px #000;pointer-events:none;z-index:4;opacity:0;transition:opacity .2s}
+#hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:16px;font-weight:700;text-shadow:0 2px 8px #000;pointer-events:none;z-index:4}
+#overlay{position:absolute;inset:0;background:#000a;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;z-index:5;text-align:center;padding:20px}
+#overlay h1{margin:0;font-size:clamp(34px,9vw,58px)}
+#overlay p{margin:0;font-size:18px;line-height:1.7;max-width:520px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <span class="pill" id="scorePill">⭐ 0</span>
+    <span class="pill" id="roundPill">🎯 1/10</span>
+    <span class="pill" id="comboPill">🔥 ×0</span>
+    <button id="langBtn">EN</button>
+    <button id="soundBtn">🔊</button>
+  </div>
+  <canvas id="game"></canvas>
+</div>
+<div id="msg"></div>
+<div id="hint"></div>
+<div id="overlay">
+  <h1 id="title">⚽ ملك ضربات الجزاء</h1>
+  <p id="desc">اسحب من الكورة لفوق عشان تحدد الاتجاه والقوة، وسيبها تسدد! الحارس بيصعب كل جولة. 10 ضربات في الجولة، وبعدها وضع لا نهائي.</p>
+  <button id="startBtn" style="font-size:22px;padding:14px 42px">▶ العب</button>
+  <p id="bestLine" style="font-size:15px;opacity:.85"></p>
+</div>
+<script>
+'use strict';
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',resize);
+const T={
+ ar:{score:'⭐ ',round:'🎯 ',combo:'🔥 ×',hint:'اسحب من الكورة لفوق وسيّبها تسدد 👆',goal:'جووول! ⚽🎉',save:'الحارس صدّها! 🧤',post:'في القائم! 😱',miss:'برّه! 😅',title:'⚽ ملك ضربات الجزاء',desc:'اسحب من الكورة لفوق عشان تحدد الاتجاه والقوة، وسيبها تسدد! الحارس بيصعب كل جولة. 10 ضربات في الجولة، وبعدها وضع لا نهائي.',play:'▶ العب',again:'🔄 العب تاني',over:s=>'خلصت الجولة! نتيجتك '+s+' نقطة 🏆',best:b=>'أفضل نتيجة: '+b,level:l=>'المستوى '+l+' — الحارس أسرع! 🧤'},
+ en:{score:'⭐ ',round:'🎯 ',combo:'🔥 ×',hint:'Drag up from the ball and release to shoot 👆',goal:'GOAL! ⚽🎉',save:'Saved! 🧤',post:'Off the post! 😱',miss:'Wide! 😅',title:'⚽ Penalty King',desc:'Drag up from the ball to aim and set power, release to shoot! The keeper gets harder every round. 10 shots per round, then endless mode.',play:'▶ Play',again:'🔄 Play again',over:s=>'Round over! You scored '+s+' points 🏆',best:b=>'Best score: '+b,level:l=>'Level '+l+' — faster keeper! 🧤'}
+};
+let lang='ar',sound=true,audio=null;
+function beep(f,d,type='sine',g=.15){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),v=audio.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,audio.currentTime);v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(v).connect(audio.destination);o.start();o.stop(audio.currentTime+d);}catch(e){}}
+function cheer(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.35,'triangle',.18),i*110));}
+let state='menu',score=0,shot=0,combo=0,level=1,best=0;
+try{best=+localStorage.getItem('penaltyBest')||0;}catch(e){}
+let ball,keeper,drag=null,particles=[],crowdSeed=[];
+for(let i=0;i<260;i++)crowdSeed.push({x:Math.random(),y:Math.random(),c:['#ffd23f','#ef476f','#06d6a0','#118ab2','#fff','#f78c6b'][i%6],p:Math.random()*6.28});
+function goalBox(){const gw=Math.min(W*.86,620),gh=gw*.42;return{x:(W-gw)/2,y:H*.16,w:gw,h:gh};}
+function resetShot(){
+  const g=goalBox();
+  ball={x:W/2,y:H*.86,r:Math.max(20,W*.035),tx:0,ty:0,t:0,flying:false,power:0};
+  keeper={x:W/2,y:g.y+g.h*.52,tx:W/2,ty:g.y+g.h*.52,dive:0,dir:0,phase:Math.random()*6.28};
+  drag=null;
+}
+function hud(){
+  document.getElementById('scorePill').textContent=T[lang].score+score;
+  document.getElementById('roundPill').textContent=T[lang].round+(Math.min(shot+1,10))+'/10'+(level>1?' • Lv'+level:'');
+  document.getElementById('comboPill').textContent=T[lang].combo+combo;
+  document.getElementById('hint').textContent=state==='aim'?T[lang].hint:'';
+}
+function showMsg(s){const m=document.getElementById('msg');m.textContent=s;m.style.opacity=1;setTimeout(()=>m.style.opacity=0,1300);}
+function start(){
+  score=0;shot=0;combo=0;level=1;state='aim';
+  document.getElementById('overlay').classList.add('hidden');
+  resize();resetShot();hud();beep(660,.15,'triangle');
+}
+function endRound(){
+  state='over';
+  if(score>best){best=score;try{localStorage.setItem('penaltyBest',best);}catch(e){}}
+  document.getElementById('title').textContent='🏆';
+  document.getElementById('desc').textContent=T[lang].over(score);
+  document.getElementById('startBtn').textContent=T[lang].again;
+  document.getElementById('bestLine').textContent=T[lang].best(best);
+  document.getElementById('overlay').classList.remove('hidden');
+}
+function shoot(tx,ty,power){
+  const g=goalBox();
+  ball.tx=tx;ball.ty=ty;ball.power=power;ball.t=0;ball.flying=true;state='fly';
+  const read=Math.min(.25+level*.09,.82);
+  const smart=Math.random()<read;
+  const kx=smart?tx+(Math.random()-.5)*g.w*.16:g.x+g.w*(.18+Math.random()*.64);
+  const ky=smart?ty+(Math.random()-.5)*g.h*.3:g.y+g.h*(.25+Math.random()*.6);
+  keeper.tx=Math.max(g.x+20,Math.min(g.x+g.w-20,kx));
+  keeper.ty=Math.max(g.y+20,Math.min(g.y+g.h-10,ky));
+  keeper.dir=keeper.tx>=keeper.x?1:-1;keeper.dive=0;
+  beep(180,.12,'square',.2);hud();
+}
+function resolve(){
+  const g=goalBox(),x=ball.tx,y=ball.ty;
+  const inGoal=x>g.x+8&&x<g.x+g.w-8&&y>g.y+8&&y<g.y+g.h-4;
+  const nearPost=Math.abs(x-g.x)<16||Math.abs(x-(g.x+g.w))<16||Math.abs(y-g.y)<14;
+  const dx=x-keeper.tx,dy=y-keeper.ty;
+  const reach=g.w*.13*(1+level*.03);
+  const saved=inGoal&&Math.hypot(dx,dy)<reach&&ball.power<.92;
+  let pts=0;
+  if(saved){showMsg(T[lang].save);combo=0;beep(220,.3,'sawtooth',.12);}
+  else if(inGoal){
+    combo++;
+    const corner=(Math.abs(x-(g.x+g.w/2))>g.w*.32||y<g.y+g.h*.3)?50:0;
+    pts=100+corner+combo*10+Math.round(ball.power*30);
+    score+=pts;showMsg(T[lang].goal+' +'+pts);cheer();burst(x,y);
+  }
+  else if(nearPost){showMsg(T[lang].post);combo=0;beep(1200,.25,'square',.1);}
+  else{showMsg(T[lang].miss);combo=0;beep(160,.3,'sawtooth',.1);}
+  shot++;hud();
+  setTimeout(()=>{
+    if(shot>=10){level++;shot=0;showMsg(T[lang].level(level));}
+    if(level>6&&shot===0&&score>0){endRound();return;}
+    state='aim';resetShot();hud();
+  },1400);
+}
+function burst(x,y){for(let i=0;i<70;i++)particles.push({x,y,vx:(Math.random()-.5)*9,vy:-Math.random()*8-2,life:60,c:['#ffd23f','#ef476f','#06d6a0','#fff'][i%4]});}
+function drawCrowd(t){
+  const ch=H*.13;
+  ctx.fillStyle='#10243a';ctx.fillRect(0,0,W,ch);
+  crowdSeed.forEach(c=>{
+    const bounce=Math.abs(Math.sin(t*.006+c.p))*(combo>1?7:3);
+    ctx.fillStyle=c.c;ctx.beginPath();
+    ctx.arc(c.x*W,8+c.y*(ch-16)-bounce,Math.max(3,W*.006),0,6.29);ctx.fill();
+  });
+}
+function drawPitch(){
+  const grd=ctx.createLinearGradient(0,H*.13,0,H);
+  grd.addColorStop(0,'#1e7a3c');grd.addColorStop(1,'#0d4d24');
+  ctx.fillStyle=grd;ctx.fillRect(0,H*.13,W,H*.87);
+  ctx.fillStyle='#ffffff14';
+  for(let i=0;i<6;i++)if(i%2===0)ctx.fillRect(0,H*.13+i*H*.145,W,H*.145);
+  const g=goalBox();
+  ctx.strokeStyle='#ffffffcc';ctx.lineWidth=3;
+  ctx.strokeRect(g.x-g.w*.12,g.y+g.h,W-(g.x-g.w*.12)*2,H*.34);
+  ctx.beginPath();ctx.arc(W/2,H*.86,5,0,6.29);ctx.fillStyle='#fff';ctx.fill();
+}
+function drawGoal(){
+  const g=goalBox();
+  ctx.fillStyle='#ffffff22';ctx.fillRect(g.x,g.y,g.w,g.h);
+  ctx.strokeStyle='#ffffff55';ctx.lineWidth=1;
+  for(let x=g.x;x<=g.x+g.w;x+=22){ctx.beginPath();ctx.moveTo(x,g.y);ctx.lineTo(x,g.y+g.h);ctx.stroke();}
+  for(let y=g.y;y<=g.y+g.h;y+=18){ctx.beginPath();ctx.moveTo(g.x,y);ctx.lineTo(g.x+g.w,y);ctx.stroke();}
+  ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(g.x,g.y+g.h);ctx.lineTo(g.x,g.y);ctx.lineTo(g.x+g.w,g.y);ctx.lineTo(g.x+g.w,g.y+g.h);ctx.stroke();
+}
+function drawKeeper(t){
+  const g=goalBox(),s=g.h/150;
+  let x=keeper.x,y=keeper.y,rot=0;
+  if(state==='aim'){x+=Math.sin(t*.004+keeper.phase)*g.w*.05*(1+level*.15);}
+  if(state==='fly'||state==='done'){
+    const p=Math.min(keeper.dive,1),e=1-Math.pow(1-p,2);
+    x=keeper.x+(keeper.tx-keeper.x)*e;
+    y=keeper.y+(keeper.ty-keeper.y)*e-Math.sin(p*Math.PI)*18*s;
+    rot=keeper.dir*e*.9;
+  }
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(s,s);
+  ctx.strokeStyle='#111';ctx.lineWidth=13;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(0,10);ctx.lineTo(-26,58);ctx.moveTo(0,10);ctx.lineTo(26,58);ctx.stroke();
+  ctx.fillStyle='#ef476f';ctx.beginPath();ctx.roundRect(-24,-52,48,66,14);ctx.fill();
+  ctx.strokeStyle='#f2c29b';ctx.lineWidth=12;
+  const armY=state==='fly'?-78:-18,armX=state==='fly'?52:40;
+  ctx.beginPath();ctx.moveTo(-18,-38);ctx.lineTo(-armX,armY);ctx.moveTo(18,-38);ctx.lineTo(armX,armY);ctx.stroke();
+  ctx.fillStyle='#ffd23f';
+  ctx.beginPath();ctx.arc(-armX,armY,13,0,6.29);ctx.arc(armX,armY,13,0,6.29);ctx.fill();
+  ctx.fillStyle='#f2c29b';ctx.beginPath();ctx.arc(0,-72,19,0,6.29);ctx.fill();
+  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(0,-80,19,Math.PI,0);ctx.fill();
+  ctx.restore();
+}
+function drawBall(){
+  ctx.save();ctx.translate(ball.x,ball.y);
+  ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(0,ball.r*.95,ball.r*.9,ball.r*.28,0,0,6.29);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,ball.r,0,6.29);ctx.fill();
+  ctx.strokeStyle='#ccc';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#222';
+  [[0,0],[-.55,-.4],[.55,-.4],[-.5,.5],[.5,.5],[0,-.75]].forEach(p=>{
+    ctx.beginPath();ctx.arc(p[0]*ball.r,p[1]*ball.r,ball.r*.2,0,6.29);ctx.fill();
+  });
+  ctx.restore();
+}
+function drawAim(){
+  if(!drag||state!=='aim')return;
+  const dx=drag.x-ball.x,dy=drag.y-ball.y;
+  const power=Math.min(Math.hypot(dx,dy)/220,1);
+  ctx.strokeStyle=power>.85?'#ef476f':'#ffd23f';ctx.lineWidth=6;ctx.lineCap='round';ctx.setLineDash([14,10]);
+  ctx.beginPath();ctx.moveTo(ball.x,ball.y);
+  ctx.lineTo(ball.x-dx*1.6,ball.y+dy*1.6-40);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#0008';ctx.fillRect(W/2-90,H*.93,180,16);
+  ctx.fillStyle=power>.85?'#ef476f':'#06d6a0';ctx.fillRect(W/2-88,H*.93+2,176*power,12);
+}
+function frame(t){
+  requestAnimationFrame(frame);
+  if(!W)resize();
+  ctx.clearRect(0,0,W,H);
+  drawCrowd(t);drawPitch();drawGoal();
+  if(ball){
+    if(state==='fly'){
+      ball.t+=.022+ball.power*.02;
+      keeper.dive+=.045+level*.008;
+      const p=Math.min(ball.t,1),e=p*p*(3-2*p);
+      ball.x=W/2+(ball.tx-W/2)*e;
+      ball.y=H*.86+(ball.ty-H*.86)*e-Math.sin(p*Math.PI)*30;
+      ball.r=Math.max(9,W*.035*(1-p*.62));
+      if(p>=1){state='done';resolve();}
+    }
+    drawKeeper(t);drawBall();drawAim();
+  }
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.25;p.life--;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,6,6);});
+}
+function pos(e){const r=cv.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top};}
+cv.addEventListener('pointerdown',e=>{if(state!=='aim')return;drag=pos(e);cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(drag)drag=pos(e);});
+cv.addEventListener('pointerup',e=>{
+  if(!drag||state!=='aim')return;
+  const dx=drag.x-ball.x,dy=drag.y-ball.y;
+  const dist=Math.hypot(dx,dy);
+  drag=null;
+  if(dist<30||dy>-20)return;
+  const power=Math.min(dist/220,1);
+  const g=goalBox();
+  const tx=W/2-dx*2.1;
+  const ty=g.y+g.h-(Math.min(-dy,300)/300)*g.h*1.25+(power>.92?g.h*.22:0);
+  shoot(tx,ty,power);
+});
+cv.addEventListener('pointercancel',()=>drag=null);
+document.getElementById('startBtn').onclick=start;
+document.getElementById('soundBtn').onclick=e=>{sound=!sound;e.target.textContent=sound?'🔊':'🔇';};
+document.getElementById('langBtn').onclick=e=>{
+  lang=lang==='ar'?'en':'ar';
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  e.target.textContent=lang==='ar'?'EN':'عربي';
+  document.getElementById('title').textContent=T[lang].title;
+  document.getElementById('desc').textContent=T[lang].desc;
+  document.getElementById('startBtn').textContent=state==='over'?T[lang].again:T[lang].play;
+  document.getElementById('bestLine').textContent=best?T[lang].best(best):'';
+  hud();
+};
+resize();resetShot();hud();
+if(best)document.getElementById('bestLine').textContent=T[lang].best(best);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
