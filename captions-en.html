@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caption & Reel Ideas Generator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0f1115;color:#f4f4f5;line-height:1.5}
+header{padding:22px 16px 8px;text-align:center}h1{margin:0;font-size:26px;line-height:1.2}header p{color:#a1a1aa;margin:8px 0 0;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+.card{background:#181b22;border:1px solid #262b36;border-radius:16px;padding:16px;margin:14px 0}
+label{font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#cbd5e1;display:block;margin:14px 0 8px}
+label:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid #343b4a;background:#11141a;color:#e4e4e7;padding:9px 13px;border-radius:999px;font-size:14px;cursor:pointer}
+.chip.on{background:#f59e0b;color:#111;border-color:#f59e0b;font-weight:800}
+input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #343b4a;background:#0f1115;color:#fff;font-size:16px}
+.btn{width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:800;cursor:pointer;background:#f59e0b;color:#111;margin-top:16px}
+.btn:active{transform:scale(.99)}
+.small{font-size:13px;color:#a1a1aa}
+h2{font-size:19px;margin:4px 0 10px}
+.caption{background:#0f1115;border:1px solid #262b36;border-radius:13px;padding:13px;margin:10px 0}
+.caption p{margin:0 0 10px;white-space:pre-wrap;word-break:break-word}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.mini{border:1px solid #343b4a;background:#1f2430;color:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:13px}
+.mini.fav{color:#fbbf24;border-color:#92400e}
+.tags{word-break:break-word;color:#93c5fd;font-size:14px}
+.idea{border-top:1px solid #262b36;padding:12px 0}.idea:first-of-type{border-top:0}
+.hook{color:#fbbf24;font-weight:700}
+.badge{display:inline-block;background:#262b36;border-radius:999px;padding:2px 8px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#cbd5e1}
+.empty{color:#a1a1aa;text-align:center;padding:14px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#fff;color:#111;padding:10px 16px;border-radius:999px;font-weight:700;transition:.25s;z-index:9}
+#toast.show{transform:translateX(-50%) translateY(0)}
+@media(min-width:640px){h1{font-size:34px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.caption{margin:0}}
+</style>
+</head>
+<body>
+<header><h1>✍️ Caption &amp; Reel Ideas</h1><p>English captions, hashtags &amp; 3-second hooks — works offline, no account needed.</p></header>
+<main>
+<section class="card">
+<label>Category</label><div class="chips" id="cats"></div>
+<label>Platform</label><div class="chips" id="plats"></div>
+<label>Mood</label><div class="chips" id="moods"></div>
+<label for="topic">Your topic (optional)</label>
+<input id="topic" type="text" placeholder="e.g. last-minute winner, homemade burger, new phone…">
+<button class="btn" id="gen">Generate 6 captions</button>
+<p class="small">Tap again for a fresh set. Star ⭐ any caption to save it below.</p>
+</section>
+
+<section class="card"><h2>Captions</h2><div id="out" class="grid"><div class="empty">Pick a category and hit Generate.</div></div></section>
+
+<section class="card"><h2>Hashtag sets</h2><div id="hashOut"></div></section>
+
+<section class="card">
+<h2>⭐ Favorites <span class="small">(saved on this device)</span></h2>
+<div id="favs"></div>
+<button class="mini" id="clearFavs">Clear all favorites</button>
+</section>
+
+<section class="card">
+<h2>🎬 30 Reel ideas — with 3-second hooks</h2>
+<div class="chips" id="ideaFilter"></div>
+<div id="ideas"></div>
+</section>
+<p class="small" style="text-align:center">Tip: say the hook out loud in the first 3 seconds and put it as big text on screen.</p>
+</main>
+<div id="toast">Copied!</div>
+
+<script>
+"use strict";
+var CATS=["Football / Soccer","Comedy","Food","Tech","Movies"];
+var PLATS=["Instagram","TikTok","YouTube Shorts","Facebook","X"];
+var MOODS=["Funny","Hype","Chill","Emotional","Bold","Inspiring"];
+var state={cat:CATS[0],plat:PLATS[0],mood:MOODS[1],idea:"All"};
+
+var DEFAULT_TOPIC={
+"Football / Soccer":"that moment","Comedy":"this situation","Food":"this dish","Tech":"this gadget","Movies":"this scene"
+};
+var MOOD_LINE={
+Funny:["I was not ready for this 😂","Tell me I'm not the only one.","This lives in my head rent-free."],
+Hype:["LET'S GOOO 🔥","This is the energy we needed!","Turn the volume ALL the way up."],
+Chill:["Slow moments, good vibes. 🌿","No rush. Just enjoy it.","This is your sign to take a breath."],
+Emotional:["Some moments stay with you forever. ❤️","I felt this one deep.","If you know, you know."],
+Bold:["Say it louder for the people in the back.","No debate. Period.","Unpopular opinion? Maybe. True? Absolutely."],
+Inspiring:["Small steps, every single day. ✨","Your future self is watching. Make them proud.","Start where you are. Use what you have."]
+};
+var CTA={
+"Instagram":["Save this for later 📌 and send it to someone who needs it.","Double-tap if you agree ❤️ — and follow for more.","Tag the friend who came to mind 👇"],
+"TikTok":["Wait for the end 👀 — stitch this with your reaction!","Follow for part 2, it gets better.","Comment your take, I read every one 👇"],
+"YouTube Shorts":["Subscribe for a new one every day 🔔","Watch till the last second — trust me.","Like if this earned it 👍"],
+"Facebook":["Share this with your people ❤️","What do you think? Tell me in the comments.","Tag someone who needs to see this today."],
+"X":["Repost if you agree 🔁","Reply with your take — best one gets pinned.","Quote this with your version."]
+};
+/* 12 distinct templates per category: {t}=topic {m}=mood line {c}=call to action */
+var TEMPLATES={
+"Football / Soccer":[
+"{t} — and the whole stadium lost its mind. ⚽ {m} {c}",
+"Nobody believed until {t}. That's football. {m} {c}",
+"POV: you witnessed {t} live and you'll tell your kids about it. {m} {c}",
+"Form is temporary. {t} is forever. 🏆 {m} {c}",
+"They counted us out. Then came {t}. {m} {c}",
+"90 minutes of stress for ONE moment: {t}. Worth every second. {m} {c}",
+"If {t} doesn't give you goosebumps, check your pulse. {m} {c}",
+"Some goals are scored. {t} was written. ✍️ {m} {c}",
+"The group chat exploded after {t} and honestly? Fair. {m} {c}",
+"This is why we never leave early: {t}. {m} {c}",
+"Rivals will call it luck. We call it {t}. {m} {c}",
+"One touch, one roar, one memory: {t}. {m} {c}"],
+"Comedy":[
+"{t} was NOT on my 2026 bingo card 😂 {m} {c}",
+"Me: I'll be normal today. Also me: {t}. {m} {c}",
+"Nobody: … Absolutely nobody: … Me: {t}. {m} {c}",
+"The way {t} happened so fast, my brain is still loading. {m} {c}",
+"Rating {t}: 10/10, would embarrass myself again. {m} {c}",
+"If {t} was a sport, I'd be world champion. {m} {c}",
+"Plot twist of the year: {t}. 🎬😂 {m} {c}",
+"I rehearsed being cool. Then {t} happened. {m} {c}",
+"Send help. And snacks. {t} just happened. {m} {c}",
+"My last two brain cells presenting: {t}. {m} {c}",
+"This is your daily reminder that {t} is a personality trait now. {m} {c}",
+"Day 47 of pretending {t} was intentional. {m} {c}"],
+"Food":[
+"{t}, but make it unforgettable. 🤤 {m} {c}",
+"First bite of {t} and I forgot all my problems. {m} {c}",
+"Homemade hits different — especially {t}. {m} {c}",
+"Warning: {t} may cause sudden happiness and second helpings. {m} {c}",
+"If loving {t} is wrong, I don't want to be right. {m} {c}",
+"The secret ingredient in {t}? Patience. And a little chaos. {m} {c}",
+"Rate this plate: {t}. Be honest, I can take it. {m} {c}",
+"Some people meditate. I make {t}. 🧘‍♂️🍽️ {m} {c}",
+"Crispy, juicy, gone in 60 seconds: {t}. {m} {c}",
+"Grandma would approve of {t}. Probably. {m} {c}",
+"This is not just food. {t} is a whole mood. {m} {c}",
+"Save this recipe idea: {t} for your next craving. {m} {c}"],
+"Tech":[
+"{t} just changed how I do everything. 🤯 {m} {c}",
+"I tested {t} so you don't have to — here's the honest verdict. {m} {c}",
+"Three things nobody tells you about {t}. Number 2 surprised me. {m} {c}",
+"Old way vs {t}: the difference is not even close. {m} {c}",
+"If you're still sleeping on {t}, this is your wake-up call. {m} {c}",
+"{t} in 30 seconds: what it does, who it's for, is it worth it? {m} {c}",
+"The future called. It said: {t}. 📱 {m} {c}",
+"I didn't expect {t} to be THIS good. {m} {c}",
+"Stop scrolling — {t} might save you an hour every day. {m} {c}",
+"Budget-friendly, beginner-friendly: {t} explained simply. {m} {c}",
+"My honest rating of {t} after a full week. {m} {c}",
+"One small upgrade, big difference: {t}. {m} {c}"],
+"Movies":[
+"{t} — the scene that made the whole theater go silent. 🎬 {m} {c}",
+"Years later, {t} still lives rent-free in my head. {m} {c}",
+"They don't make moments like {t} anymore. {m} {c}",
+"Watch {t} again and notice what you missed the first time. {m} {c}",
+"One frame from {t} tells the whole story. {m} {c}",
+"If {t} didn't move you, we need to talk. {m} {c}",
+"The build-up, the music, then {t}. Pure cinema. {m} {c}",
+"Ranking iconic moments and {t} is near the top. Agree? {m} {c}",
+"Some scenes you watch. {t} you FEEL. {m} {c}",
+"Tell me a better plot twist than {t}. I'll wait. 🍿 {m} {c}",
+"Rewatch value: 100%. Reason: {t}. {m} {c}",
+"This is your sign to revisit {t} tonight. {m} {c}"]
+};
+var TAGS={
+"Football / Soccer":{core:["#football","#soccer","#matchday","#goal","#footballfans"],trend:["#fyp","#viral","#footballtiktok","#ucl","#premierleague"],niche:["#footballedit","#soccerskills","#matchdayvibes","#footballcommunity","#awaydays"]},
+"Comedy":{core:["#funny","#comedy","#relatable","#memes","#humor"],trend:["#fyp","#viral","#funnyvideos","#comedyvideos","#trending"],niche:["#relatablememes","#dailymemes","#funnyreels","#comedyskit","#laughoutloud"]},
+"Food":{core:["#foodie","#food","#recipe","#homemade","#delicious"],trend:["#fyp","#foodtok","#viralrecipe","#foodlover","#tasty"],niche:["#easyrecipes","#comfortfood","#foodphotography","#homecooking","#recipeoftheday"]},
+"Tech":{core:["#tech","#technology","#gadgets","#ai","#innovation"],trend:["#fyp","#techtok","#viral","#futuretech","#musthave"],niche:["#techreview","#gadgetlover","#productivitytips","#techcommunity","#unboxing"]},
+"Movies":{core:["#movies","#cinema","#film","#movielover","#scene"],trend:["#fyp","#filmtok","#viral","#movietok","#cinematic"],niche:["#filmcommunity","#movieedit","#cinematography","#filmbuff","#classicmovies"]}
+};
+var PLAT_TAGS={"Instagram":["#reels","#explorepage"],"TikTok":["#fyp","#foryou"],"YouTube Shorts":["#shorts","#youtubeshorts"],"Facebook":["#reels","#facebookreels"],"X":[]};
+
+var IDEAS=[
+["Football / Soccer","Last-second winner reenactment","\"Nobody saw this ending coming…\"","Film the build-up slow, cut to wild celebration on the beat."],
+["Football / Soccer","Rate the goal 1–10","\"Is this a 10/10 goal? Be honest.\"","Freeze-frame right before the shot, ask, then reveal."],
+["Football / Soccer","POV: the away end","\"POV: you're 1–0 down with 2 minutes left…\"","Phone-shake crowd energy, faces, then the equalizer roar."],
+["Football / Soccer","Guess the player from one touch","\"One touch. Who is it?\"","Zoomed clip, 3-second countdown, reveal with name text."],
+["Football / Soccer","Kit ranking tier list","\"This kit is criminally underrated.\"","Drag kits into S/A/B tiers on screen, end with hot take."],
+["Football / Soccer","What the commentator missed","\"Watch the player in the corner…\"","Circle the hidden run, replay in slow motion."],
+["Comedy","Expectation vs reality","\"How I thought today would go…\"","Split-screen: dream version vs chaotic real version."],
+["Comedy","Rating my own bad decisions","\"This one cost me everything.\"","Quick cuts with score cards, worst one last."],
+["Comedy","Things only siblings understand","\"Tell me you have a sibling without telling me.\"","Act out both roles with a wig/hat swap."],
+["Comedy","My brain at 3 a.m.","\"Why am I thinking about THIS now?\"","Dark room, whisper voiceover, absurd flashback."],
+["Comedy","Customer vs cashier energy","\"Sir, this is a bakery.\"","Two-character sketch, escalate every 5 seconds."],
+["Comedy","Unpopular opinions, rapid fire","\"I said what I said.\"","One opinion per cut, end asking for theirs."],
+["Food","60-second recipe","\"Dinner in 60 seconds. Go.\"","Fast chops, sizzle close-up, final cheese pull."],
+["Food","Rating street food","\"This cost less than a coffee.\"","Bite on camera, honest score, price reveal last."],
+["Food","One ingredient, three ways","\"Same ingredient. Three personalities.\"","Three quick plates, vote in comments."],
+["Food","Grandma vs my version","\"Grandma, look away.\"","Cook both, taste-test, crown a winner."],
+["Food","The perfect bite build","\"This is how you build the perfect bite.\"","Layer by layer close-ups, crunch at the end."],
+["Food","Fridge clean-out challenge","\"Only 4 ingredients left. Watch this.\"","Show sad fridge, transform into a real meal."],
+["Tech","3 settings to change now","\"Your phone is hiding this.\"","Screen-record each setting, big arrows, before/after."],
+["Tech","Old vs new side-by-side","\"The difference shocked me.\"","Split-screen speed test with a timer."],
+["Tech","I let AI plan my day","\"AI planned my whole day. Mistake?\"","Follow the plan, react honestly at each step."],
+["Tech","Gadget under a budget test","\"Cheap… but is it good?\"","Unbox, stress-test, verdict with score."],
+["Tech","Apps I can't live without","\"Delete everything except these.\"","One app per cut, show the magic moment."],
+["Tech","Myth-busting tech tips","\"You've been doing this wrong.\"","State myth, demo the truth, quick proof."],
+["Movies","One frame, whole story","\"This single frame says everything.\"","Zoom slowly into details most people miss."],
+["Movies","Scenes that broke everyone","\"Nobody was ready for this scene.\"","Build-up clips, pause before the emotional hit."],
+["Movies","Guess the movie from the sound","\"You know this sound.\"","Play audio only, countdown, poster reveal."],
+["Movies","Villain had a point","\"Wait… was the villain right?\"","Their best lines, then your verdict, ask audience."],
+["Movies","Ending explained in 30 seconds","\"That ending finally makes sense.\"","Fast recap with arrows/diagrams, no wasted words."],
+["Movies","Movies to watch this weekend","\"Three films. Zero bad picks.\"","Poster + one-line hook each, save-worthy ending."]
+];
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function fill(tpl,topic,mood,plat){
+  return tpl.replace("{t}",topic).replace("{m}",pick(MOOD_LINE[mood])).replace("{c}",pick(CTA[plat]));
+}
+function generateCaptions(cat,plat,mood,topicRaw){
+  var topic=(topicRaw||"").trim()||DEFAULT_TOPIC[cat];
+  var templates=shuffle(TEMPLATES[cat]).slice(0,6);
+  var seen={},out=[];
+  templates.forEach(function(tpl){
+    var text=fill(tpl,topic,mood,plat);
+    if(!seen[text]){seen[text]=1;out.push(text);}
+  });
+  return out;
+}
+function hashtagSets(cat,plat){
+  var t=TAGS[cat],p=PLAT_TAGS[plat]||[];
+  function uniq(a){return a.filter(function(v,i){return a.indexOf(v)===i;});}
+  return {
+    Balanced:uniq(t.core.concat(t.niche.slice(0,2),p)),
+    Trending:uniq(t.trend.concat(p)),
+    Niche:uniq(t.niche.concat(t.core.slice(0,2)))
+  };
+}
+
+/* ---------- UI ---------- */
+function $(id){return document.getElementById(id);}
+function chips(el,items,key,cb){
+  el.innerHTML="";
+  items.forEach(function(item){
+    var b=document.createElement("button");b.className="chip"+(state[key]===item?" on":"");b.textContent=item;
+    b.onclick=function(){state[key]=item;chips(el,items,key,cb);if(cb)cb();};
+    el.appendChild(b);
+  });
+}
+function toast(msg){var t=$("toast");t.textContent=msg;t.className="show";setTimeout(function(){t.className="";},1600);}
+function copyText(text){
+  function done(){toast("Copied! 📋");}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback();});}
+  else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);done();}
+}
+function getFavs(){try{return JSON.parse(localStorage.getItem("captionFavs")||"[]");}catch(e){return[];}}
+function setFavs(f){try{localStorage.setItem("captionFavs",JSON.stringify(f));}catch(e){}}
+function renderFavs(){
+  var f=getFavs(),box=$("favs");box.innerHTML="";
+  if(!f.length){box.innerHTML='<div class="empty">No favorites yet — star a caption to save it here.</div>';return;}
+  f.forEach(function(text,i){
+    var d=document.createElement("div");d.className="caption";
+    var p=document.createElement("p");p.textContent=text;d.appendChild(p);
+    var row=document.createElement("div");row.className="row";
+    var c=document.createElement("button");c.className="mini";c.textContent="📋 Copy";c.onclick=function(){copyText(text);};
+    var r=document.createElement("button");r.className="mini";r.textContent="🗑 Remove";
+    r.onclick=function(){var a=getFavs();a.splice(i,1);setFavs(a);renderFavs();};
+    row.appendChild(c);row.appendChild(r);d.appendChild(row);box.appendChild(d);
+  });
+}
+function renderCaptions(){
+  var caps=generateCaptions(state.cat,state.plat,state.mood,$("topic").value);
+  var box=$("out");box.innerHTML="";
+  caps.forEach(function(text){
+    var d=document.createElement("div");d.className="caption";
+    var p=document.createElement("p");p.textContent=text;d.appendChild(p);
+    var row=document.createElement("div");row.className="row";
+    var c=document.createElement("button");c.className="mini";c.textContent="📋 Copy";c.onclick=function(){copyText(text);};
+    var s=document.createElement("button");s.className="mini fav";s.textContent="⭐ Favorite";
+    s.onclick=function(){var f=getFavs();if(f.indexOf(text)===-1){f.unshift(text);setFavs(f);renderFavs();toast("Saved to favorites ⭐");}else toast("Already saved");};
+    row.appendChild(c);row.appendChild(s);d.appendChild(row);box.appendChild(d);
+  });
+  renderHashtags();
+}
+function renderHashtags(){
+  var sets=hashtagSets(state.cat,state.plat),box=$("hashOut");box.innerHTML="";
+  Object.keys(sets).forEach(function(name){
+    var line=sets[name].join(" ");
+    var d=document.createElement("div");d.className="caption";
+    d.innerHTML="<strong>"+name+"</strong>";
+    var p=document.createElement("p");p.className="tags";p.textContent=line;d.appendChild(p);
+    var b=document.createElement("button");b.className="mini";b.textContent="📋 Copy "+name+" set";
+    b.onclick=function(){copyText(line);};
+    d.appendChild(b);box.appendChild(d);
+  });
+}
+function renderIdeas(){
+  var box=$("ideas");box.innerHTML="";
+  var list=IDEAS.filter(function(x){return state.idea==="All"||x[0]===state.idea;});
+  list.forEach(function(x,i){
+    var d=document.createElement("div");d.className="idea";
+    var head=document.createElement("div");
+    head.innerHTML="<strong>"+(i+1)+". "+x[1]+"</strong> ";
+    var badge=document.createElement("span");badge.className="badge";badge.textContent=x[0];head.appendChild(badge);
+    var hook=document.createElement("div");hook.className="hook";hook.textContent="⏱ 3-second hook: "+x[2];
+    var shot=document.createElement("div");shot.className="small";shot.textContent="🎥 "+x[3];
+    var b=document.createElement("button");b.className="mini";b.textContent="📋 Copy idea";
+    b.onclick=function(){copyText(x[1]+" — Hook: "+x[2]+" — "+x[3]);};
+    d.appendChild(head);d.appendChild(hook);d.appendChild(shot);d.appendChild(b);box.appendChild(d);
+  });
+}
+chips($("cats"),CATS,"cat",renderHashtags);
+chips($("plats"),PLATS,"plat",renderHashtags);
+chips($("moods"),MOODS,"mood");
+chips($("ideaFilter"),["All"].concat(CATS),"idea",renderIdeas);
+$("gen").onclick=renderCaptions;
+$("clearFavs").onclick=function(){setFavs([]);renderFavs();toast("Favorites cleared");};
+renderHashtags();renderFavs();renderIdeas();renderCaptions();
+</script>
+</body>
+</html>

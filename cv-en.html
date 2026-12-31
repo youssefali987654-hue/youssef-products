@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV / Resume Maker</title>
+<style>
+:root{
+  --accent:#1e3a5f; --bg:#eef1f5; --card:#ffffff; --ink:#17202b; --muted:#667085;
+  --line:#d9dee6; --radius:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}
+header.top{position:sticky;top:0;z-index:30;background:#111827;color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+header.top h1{font-size:19px;margin:0;letter-spacing:.2px}
+header.top .sub{font-size:12px;color:#cbd5e1}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 13px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:600}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+.btn.danger{color:#b42318}
+.btn.small{padding:6px 10px;font-size:13px}
+.tabs{display:flex;gap:8px;padding:12px 16px 0;max-width:1500px;margin:0 auto}
+.tabs button{flex:1;padding:11px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
+.tabs button.active{background:#111827;color:#fff;border-color:#111827}
+main{max-width:1500px;margin:0 auto;padding:14px 16px 40px;display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.panel h2{font-size:16px;margin:0 0 12px}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.5}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input[type=text],input[type=email],input[type=tel],input[type=url],input[type=month],select,textarea{
+  width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:15px}
+textarea{min-height:84px;resize:vertical;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:480px){.grid2{grid-template-columns:1fr}}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:#fbfcfe}
+.item-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item-head strong{font-size:14px}
+.remove{border:none;background:#fef2f2;color:#b42318;border-radius:999px;padding:6px 10px;cursor:pointer;font-weight:700;font-size:13px}
+.add{width:100%;padding:11px;border:1.5px dashed #98a2b3;background:#fff;border-radius:12px;cursor:pointer;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;gap:7px;align-items:center;background:#eef2ff;border:1px solid #c7d2fe;padding:6px 8px 6px 11px;border-radius:999px;font-size:14px}
+.chip button{border:none;background:#fff;width:22px;height:22px;border-radius:50%;cursor:pointer;line-height:1}
+.skill-row{display:flex;gap:8px}.skill-row input{flex:1}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatch{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.swatch.active{box-shadow:0 0 0 3px #111827}
+.layouts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.layouts button{padding:11px 6px;border:1px solid var(--line);background:#fff;border-radius:11px;cursor:pointer;font-weight:700;font-size:14px}
+.layouts button.active{background:#111827;color:#fff}
+.photo-row{display:flex;gap:12px;align-items:center}
+.photo-row img{width:72px;height:72px;object-fit:cover;border-radius:50%;border:1px solid var(--line);background:#f2f4f7}
+#saveStatus{font-size:12px;color:#475467}
+.preview-wrap{position:sticky;top:76px}
+.preview-scroll{overflow:hidden}
+.sheet-scale{transform-origin:top left}
+.sheet{width:794px;min-height:1123px;background:#fff;color:#1c2530;box-shadow:0 8px 30px rgba(16,24,40,.18);
+  font-family:Georgia,"Times New Roman",serif;font-size:14.5px;line-height:1.5}
+.sheet h1{margin:0;font-size:34px;line-height:1.1}
+.sheet h2{font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);border-bottom:2px solid var(--accent);
+  padding-bottom:5px;margin:22px 0 10px;font-family:system-ui,sans-serif}
+.sheet h3{margin:0;font-size:16.5px}
+.sheet p{margin:6px 0}
+.sheet ul{margin:6px 0 10px;padding-left:19px}
+.sheet li{margin:3px 0}
+.role{color:var(--accent);font-size:17px;margin-top:4px;font-family:system-ui,sans-serif;font-weight:650}
+.contact{font-family:system-ui,sans-serif;font-size:13px;color:#475467;margin-top:9px;word-break:break-word}
+.meta{font-family:system-ui,sans-serif;font-size:12.5px;color:#667085}
+.entry{margin-bottom:15px}
+.entry-top{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+.dates{white-space:nowrap;font-family:system-ui,sans-serif;font-size:12.5px;color:var(--accent);font-weight:700}
+.taglist{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-family:system-ui,sans-serif;font-size:12.5px;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:3px 9px}
+.avatar{width:118px;height:118px;border-radius:50%;object-fit:cover;display:block}
+/* Classic */
+.layout-classic{padding:52px 58px}
+.layout-classic .head{text-align:center;border-bottom:3px solid var(--accent);padding-bottom:20px}
+.layout-classic .avatar{margin:0 auto 14px}
+.layout-classic .contact{text-align:center}
+/* Minimal */
+.layout-minimal{padding:56px 62px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}
+.layout-minimal h1{font-weight:750;letter-spacing:-.5px}
+.layout-minimal h2{border-bottom:1px solid #d0d5dd;color:#344054;letter-spacing:2.5px;font-size:12px}
+.layout-minimal .head{display:flex;justify-content:space-between;gap:24px;align-items:center}
+.layout-minimal .avatar{width:96px;height:96px;border-radius:16px}
+.layout-minimal .tag{border-color:#d0d5dd;color:#344054;background:#f9fafb}
+/* Modern sidebar */
+.layout-modern{display:grid;grid-template-columns:258px 1fr;padding:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13.5px}
+.layout-modern .side{background:var(--accent);color:#fff;padding:42px 30px;min-height:1123px}
+.layout-modern .main-col{padding:44px 42px}
+.layout-modern .avatar{margin-bottom:18px;border:3px solid rgba(255,255,255,.65)}
+.layout-modern h1{font-size:30px}
+.layout-modern .role{color:#fff;opacity:.92}
+.layout-modern .contact{color:#fff;opacity:.92;line-height:1.9}
+.layout-modern .side h2{color:#fff;border-color:rgba(255,255,255,.55)}
+.layout-modern .side .tag{border-color:rgba(255,255,255,.7);color:#fff}
+.layout-modern .side p,.layout-modern .side li{color:#fff}
+.empty-note{color:#98a2b3;font-style:italic}
+@media(min-width:1024px){
+  main{grid-template-columns:minmax(380px,560px) 1fr}
+  .tabs{display:none}
+  #editor,#previewSection{display:block!important}
+}
+@media(max-width:1023px){
+  .preview-wrap{position:static}
+  body[data-view="edit"] #previewSection{display:none}
+  body[data-view="preview"] #editor{display:none}
+}
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  header.top,.tabs,#editor,.no-print{display:none!important}
+  main{display:block;max-width:none;padding:0;margin:0}
+  #previewSection{display:block!important}
+  .preview-wrap{position:static}
+  .preview-scroll{overflow:visible;height:auto!important}
+  .sheet-scale{transform:none!important}
+  .sheet{width:210mm;min-height:296mm;box-shadow:none;margin:0}
+  .layout-modern .side{min-height:296mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body data-view="edit">
+<header class="top">
+  <div><h1>CV / Resume Maker</h1><div class="sub">Free · works offline · your data stays on this device</div></div>
+  <div class="toolbar">
+    <button class="btn" id="demoBtn" type="button">Load demo</button>
+    <button class="btn danger" id="clearBtn" type="button">Start from scratch</button>
+    <button class="btn" id="exportBtn" type="button">Export JSON</button>
+    <button class="btn" id="importBtn" type="button">Import JSON</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <button class="btn primary" id="printBtn" type="button">Print / Save PDF</button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="View">
+  <button type="button" id="tabEdit" class="active">✎ Edit</button>
+  <button type="button" id="tabPreview">👁 Preview</button>
+</nav>
+
+<main>
+  <section id="editor" aria-label="Editor">
+    <div class="panel">
+      <h2>Design</h2>
+      <label>Layout</label>
+      <div class="layouts" id="layoutBtns">
+        <button type="button" data-layout="classic">Classic</button>
+        <button type="button" data-layout="modern">Modern</button>
+        <button type="button" data-layout="minimal">Minimal</button>
+      </div>
+      <label>Colour theme</label>
+      <div class="swatches" id="swatches"></div>
+      <p class="hint" id="saveStatus" style="margin-top:12px">Autosave is on.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Personal details</h2>
+      <div class="photo-row">
+        <img id="photoThumb" alt="Your photo preview">
+        <div>
+          <label for="photoInput" style="margin-top:0">Photo (optional)</label>
+          <input type="file" id="photoInput" accept="image/*">
+          <button class="btn small danger" id="photoRemove" type="button" style="margin-top:8px">Remove photo</button>
+        </div>
+      </div>
+      <label for="f_name">Full name</label><input type="text" id="f_name" data-field="name" placeholder="e.g. Alex Morgan" autocomplete="name">
+      <label for="f_title">Job title</label><input type="text" id="f_title" data-field="title" placeholder="e.g. Customer Support Specialist">
+      <div class="grid2">
+        <div><label for="f_email">Email</label><input type="email" id="f_email" data-field="email" placeholder="you@example.com" autocomplete="email"></div>
+        <div><label for="f_phone">Phone</label><input type="tel" id="f_phone" data-field="phone" placeholder="+20 100 000 0000" autocomplete="tel"></div>
+        <div><label for="f_location">Location</label><input type="text" id="f_location" data-field="location" placeholder="City, Country"></div>
+        <div><label for="f_website">Website / LinkedIn</label><input type="text" id="f_website" data-field="website" placeholder="linkedin.com/in/you"></div>
+      </div>
+      <label for="f_summary">Professional summary</label>
+      <textarea id="f_summary" data-field="summary" placeholder="2–4 sentences: who you are, your strongest skills, and what you are looking for."></textarea>
+    </div>
+
+    <div class="panel">
+      <h2>Work experience</h2>
+      <div id="expList"></div>
+      <button class="add" id="addExp" type="button">+ Add experience</button>
+      <p class="hint">Tip: write one achievement per line in the description — each line becomes a bullet point.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Education</h2>
+      <div id="eduList"></div>
+      <button class="add" id="addEdu" type="button">+ Add education</button>
+    </div>
+
+    <div class="panel">
+      <h2>Skills</h2>
+      <div class="skill-row">
+        <input type="text" id="skillInput" placeholder="Type a skill, press Enter">
+        <button class="btn primary" id="addSkill" type="button">Add</button>
+      </div>
+      <div class="chips" id="skillChips"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Languages</h2>
+      <div id="langList"></div>
+      <button class="add" id="addLang" type="button">+ Add language</button>
+    </div>
+  </section>
+
+  <section id="previewSection" aria-label="Preview">
+    <div class="preview-wrap">
+      <p class="hint no-print" style="margin:2px 2px 10px">Live A4 preview — updates as you type. Use <strong>Print / Save PDF</strong> and choose “Save as PDF”, A4, margins “None”.</p>
+      <div class="preview-scroll" id="previewScroll">
+        <div class="sheet-scale" id="sheetScale"><div class="sheet" id="sheet"></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+var STORAGE_KEY = "cv-en-maker-v1";
+var THEMES = [
+  {name:"Navy", value:"#1e3a5f"}, {name:"Teal", value:"#0f766e"},
+  {name:"Burgundy", value:"#7f1d3a"}, {name:"Slate", value:"#334155"},
+  {name:"Forest", value:"#166534"}, {name:"Purple", value:"#5b21b6"},
+  {name:"Terracotta", value:"#9a3412"}, {name:"Black", value:"#111827"}
+];
+var LEVELS = ["Native","Fluent","Advanced","Intermediate","Basic"];
+
+function blankExp(){return {role:"",company:"",location:"",start:"",end:"",current:false,desc:""};}
+function blankEdu(){return {degree:"",school:"",location:"",start:"",end:"",desc:""};}
+function blankLang(){return {name:"",level:"Intermediate"};}
+function emptyState(){
+  return {layout:"classic",theme:THEMES[0].value,photo:"",
+    name:"",title:"",email:"",phone:"",location:"",website:"",summary:"",
+    experience:[blankExp()],education:[blankEdu()],skills:[],languages:[blankLang()]};
+}
+function demoState(){
+  return {layout:"modern",theme:"#0f766e",photo:"",
+    name:"Alex Morgan",title:"Customer Support Specialist",
+    email:"alex.morgan@example.com",phone:"+20 100 123 4567",
+    location:"Alexandria, Egypt",website:"linkedin.com/in/alexmorgan",
+    summary:"Friendly, detail-oriented support specialist with 3 years of experience helping customers by phone, email and live chat. Known for calm problem-solving, fast response times and turning unhappy customers into loyal ones. Looking for a remote support role with a growing team.",
+    experience:[
+      {role:"Customer Support Specialist",company:"NileTech Solutions",location:"Remote",start:"2023-03",end:"",current:true,
+       desc:"Answer 60+ customer tickets per day by email and live chat with a 96% satisfaction rating\nReduced average first-response time from 4 hours to under 45 minutes\nTrain new team members and maintain the internal help-centre articles"},
+      {role:"Sales Assistant",company:"City Retail Group",location:"Alexandria",start:"2021-06",end:"2023-02",current:false,
+       desc:"Helped customers choose products and handled cash and card payments\nConsistently met monthly sales targets and handled returns politely"}
+    ],
+    education:[
+      {degree:"Bachelor's Degree in Business Administration",school:"Alexandria University",location:"Alexandria",start:"2017-09",end:"2021-06",
+       desc:"Graduated with honours. Final project on improving customer retention in small businesses."}
+    ],
+    skills:["Customer support","Live chat & email","Problem solving","Microsoft Excel","CRM tools (Zendesk)","Teamwork","Time management"],
+    languages:[{name:"Arabic",level:"Native"},{name:"English",level:"Fluent"}]};
+}
+
+var state = load() || demoState();
+var saveTimer = null;
+
+function load(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return null;
+    var parsed = JSON.parse(raw);
+    return normalize(parsed);
+  }catch(e){ return null; }
+}
+function normalize(s){
+  var base = emptyState();
+  if(!s || typeof s !== "object") return base;
+  ["layout","theme","photo","name","title","email","phone","location","website","summary"].forEach(function(k){
+    if(typeof s[k] === "string") base[k] = s[k];
+  });
+  if(["classic","modern","minimal"].indexOf(base.layout) < 0) base.layout = "classic";
+  if(Array.isArray(s.experience)) base.experience = s.experience.map(function(x){return Object.assign(blankExp(), x||{});});
+  if(Array.isArray(s.education)) base.education = s.education.map(function(x){return Object.assign(blankEdu(), x||{});});
+  if(Array.isArray(s.languages)) base.languages = s.languages.map(function(x){return Object.assign(blankLang(), x||{});});
+  if(Array.isArray(s.skills)) base.skills = s.skills.filter(function(x){return typeof x==="string";});
+  return base;
+}
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      document.getElementById("saveStatus").textContent =
+        "Autosaved on this device at " + new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    }catch(e){
+      document.getElementById("saveStatus").textContent =
+        "Autosave failed (storage full — try a smaller photo). Export JSON to keep a copy.";
+    }
+  }, 250);
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function fmtMonth(v){
+  if(!v) return "";
+  var p = String(v).split("-");
+  if(p.length !== 2) return v;
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var m = parseInt(p[1],10);
+  return (months[m-1] || "") + " " + p[0];
+}
+function dateRange(item){
+  var a = fmtMonth(item.start);
+  var b = item.current ? "Present" : fmtMonth(item.end);
+  if(a && b) return a + " – " + b;
+  return a || b || "";
+}
+function bullets(text){
+  var lines = String(text||"").split("\n").map(function(l){return l.trim();}).filter(Boolean);
+  if(!lines.length) return "";
+  if(lines.length === 1) return "<p>" + esc(lines[0]) + "</p>";
+  return "<ul>" + lines.map(function(l){return "<li>"+esc(l)+"</li>";}).join("") + "</ul>";
+}
+
+/* ---------- Preview ---------- */
+function sectionExperience(){
+  var items = state.experience.filter(function(x){return x.role||x.company||x.desc;});
+  if(!items.length) return "";
+  return "<h2>Experience</h2>" + items.map(function(x){
+    return '<div class="entry"><div class="entry-top"><h3>'+esc(x.role||"Job title")+"</h3>"+
+      '<span class="dates">'+esc(dateRange(x))+"</span></div>"+
+      '<div class="meta">'+esc([x.company,x.location].filter(Boolean).join(" · "))+"</div>"+
+      bullets(x.desc)+"</div>";
+  }).join("");
+}
+function sectionEducation(){
+  var items = state.education.filter(function(x){return x.degree||x.school||x.desc;});
+  if(!items.length) return "";
+  return "<h2>Education</h2>" + items.map(function(x){
+    return '<div class="entry"><div class="entry-top"><h3>'+esc(x.degree||"Qualification")+"</h3>"+
+      '<span class="dates">'+esc(dateRange(x))+"</span></div>"+
+      '<div class="meta">'+esc([x.school,x.location].filter(Boolean).join(" · "))+"</div>"+
+      bullets(x.desc)+"</div>";
+  }).join("");
+}
+function sectionSkills(){
+  if(!state.skills.length) return "";
+  return "<h2>Skills</h2><div class=\"taglist\">" +
+    state.skills.map(function(s){return '<span class="tag">'+esc(s)+"</span>";}).join("") + "</div>";
+}
+function sectionLanguages(){
+  var items = state.languages.filter(function(x){return x.name;});
+  if(!items.length) return "";
+  return "<h2>Languages</h2>" + items.map(function(x){
+    return "<p><strong>"+esc(x.name)+"</strong>" + (x.level ? " — "+esc(x.level) : "") + "</p>";
+  }).join("");
+}
+function contactLine(sep){
+  return [state.email,state.phone,state.location,state.website].filter(Boolean).map(esc).join(sep);
+}
+function renderPreview(){
+  var sheet = document.getElementById("sheet");
+  sheet.className = "sheet layout-" + state.layout;
+  sheet.style.setProperty("--accent", state.theme);
+  var photo = state.photo ? '<img class="avatar" src="'+state.photo+'" alt="">' : "";
+  var name = esc(state.name || "Your Name");
+  var title = state.title ? '<div class="role">'+esc(state.title)+"</div>" : "";
+  var summary = state.summary ? "<h2>Profile</h2><p>"+esc(state.summary)+"</p>" : "";
+  var html = "";
+  if(state.layout === "modern"){
+    html = '<aside class="side">' + photo + "<h1>"+name+"</h1>"+title+
+      '<div class="contact">'+contactLine("<br>")+"</div>"+
+      sectionSkills()+sectionLanguages()+"</aside>"+
+      '<div class="main-col">'+summary+sectionExperience()+sectionEducation()+"</div>";
+  }else{
+    var headText = "<div><h1>"+name+"</h1>"+title+
+      '<div class="contact">'+contactLine(" &nbsp;·&nbsp; ")+"</div></div>";
+    var head = state.layout === "minimal"
+      ? '<div class="head">'+headText+photo+"</div>"
+      : '<div class="head">'+photo+headText+"</div>";
+    html = head + summary + sectionExperience() + sectionEducation() +
+      sectionSkills() + sectionLanguages();
+    if(!state.name && !state.summary && !state.experience.some(function(x){return x.role||x.company;})){
+      html += '<p class="empty-note">Start typing on the left (or tap Edit) and your CV will appear here.</p>';
+    }
+  }
+  sheet.innerHTML = html;
+  fitPreview();
+}
+function fitPreview(){
+  var wrap = document.getElementById("previewScroll");
+  var scaleEl = document.getElementById("sheetScale");
+  var sheet = document.getElementById("sheet");
+  if(!wrap || !sheet) return;
+  var available = wrap.clientWidth;
+  if(!available) return;
+  var scale = Math.min(1, available / 794);
+  scaleEl.style.transform = "scale(" + scale + ")";
+  wrap.style.height = Math.ceil(sheet.offsetHeight * scale) + "px";
+}
+
+/* ---------- Editor ---------- */
+function field(label, attrs, value, type){
+  return "<label>"+label+"</label><input type=\""+(type||"text")+"\" "+attrs+
+    " value=\""+esc(value)+"\">";
+}
+function renderEditor(){
+  document.querySelectorAll("[data-field]").forEach(function(el){
+    el.value = state[el.getAttribute("data-field")] || "";
+  });
+  document.getElementById("photoThumb").src = state.photo ||
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Crect width='72' height='72' fill='%23e4e7ec'/%3E%3Ctext x='36' y='42' font-size='24' text-anchor='middle' fill='%23667085'%3E%3F%3C/text%3E%3C/svg%3E";
+  document.querySelectorAll("#layoutBtns button").forEach(function(b){
+    b.classList.toggle("active", b.getAttribute("data-layout") === state.layout);
+  });
+  document.querySelectorAll("#swatches .swatch").forEach(function(b){
+    b.classList.toggle("active", b.getAttribute("data-theme") === state.theme);
+  });
+
+  document.getElementById("expList").innerHTML = state.experience.map(function(x,i){
+    var a = 'data-list="experience" data-index="'+i+'"';
+    return '<div class="item"><div class="item-head"><strong>Job '+(i+1)+'</strong>'+
+      '<button type="button" class="remove" data-remove="experience" data-index="'+i+'">Remove</button></div>'+
+      '<div class="grid2"><div>'+field("Job title",a+' data-key="role"',x.role)+"</div>"+
+      "<div>"+field("Company",a+' data-key="company"',x.company)+"</div>"+
+      "<div>"+field("Location",a+' data-key="location"',x.location)+"</div>"+
+      "<div>"+field("Start",a+' data-key="start"',x.start,"month")+"</div>"+
+      "<div>"+field("End",a+' data-key="end"',x.end,"month")+"</div></div>"+
+      '<label style="font-weight:500"><input type="checkbox" '+a+' data-key="current"'+
+        (x.current?" checked":"")+'> I currently work here</label>'+
+      "<label>Description (one achievement per line)</label>"+
+      "<textarea "+a+' data-key="desc" placeholder="What did you do? What results did you get?">'+
+        esc(x.desc)+"</textarea></div>";
+  }).join("");
+
+  document.getElementById("eduList").innerHTML = state.education.map(function(x,i){
+    var a = 'data-list="education" data-index="'+i+'"';
+    return '<div class="item"><div class="item-head"><strong>Education '+(i+1)+'</strong>'+
+      '<button type="button" class="remove" data-remove="education" data-index="'+i+'">Remove</button></div>'+
+      field("Degree / qualification",a+' data-key="degree"',x.degree)+
+      '<div class="grid2"><div>'+field("School / university",a+' data-key="school"',x.school)+"</div>"+
+      "<div>"+field("Location",a+' data-key="location"',x.location)+"</div>"+
+      "<div>"+field("Start",a+' data-key="start"',x.start,"month")+"</div>"+
+      "<div>"+field("End",a+' data-key="end"',x.end,"month")+"</div></div>"+
+      "<label>Details (optional)</label><textarea "+a+' data-key="desc">'+esc(x.desc)+"</textarea></div>";
+  }).join("");
+
+  document.getElementById("langList").innerHTML = state.languages.map(function(x,i){
+    var a = 'data-list="languages" data-index="'+i+'"';
+    var opts = LEVELS.map(function(l){
+      return '<option'+(l===x.level?" selected":"")+">"+l+"</option>";
+    }).join("");
+    return '<div class="item"><div class="item-head"><strong>Language '+(i+1)+'</strong>'+
+      '<button type="button" class="remove" data-remove="languages" data-index="'+i+'">Remove</button></div>'+
+      '<div class="grid2"><div>'+field("Language",a+' data-key="name"',x.name)+"</div>"+
+      "<div><label>Level</label><select "+a+' data-key="level">'+opts+"</select></div></div></div>";
+  }).join("");
+
+  renderSkills();
+}
+function renderSkills(){
+  document.getElementById("skillChips").innerHTML = state.skills.map(function(s,i){
+    return '<span class="chip">'+esc(s)+
+      '<button type="button" data-skill-remove="'+i+'" aria-label="Remove '+esc(s)+'">×</button></span>';
+  }).join("") || '<span class="hint">No skills yet — add your strongest ones first.</span>';
+}
+function refresh(){ renderPreview(); save(); }
+function refreshAll(){ renderEditor(); refresh(); }
+
+/* ---------- Events ---------- */
+document.getElementById("editor").addEventListener("input", function(e){
+  var el = e.target;
+  if(el.hasAttribute("data-field")){
+    state[el.getAttribute("data-field")] = el.value;
+  }else if(el.hasAttribute("data-list")){
+    var item = state[el.getAttribute("data-list")][Number(el.getAttribute("data-index"))];
+    if(!item) return;
+    item[el.getAttribute("data-key")] = el.type === "checkbox" ? el.checked : el.value;
+  }else{ return; }
+  refresh();
+});
+document.getElementById("editor").addEventListener("click", function(e){
+  var rm = e.target.closest("[data-remove]");
+  if(rm){
+    state[rm.getAttribute("data-remove")].splice(Number(rm.getAttribute("data-index")),1);
+    refreshAll(); return;
+  }
+  var sr = e.target.closest("[data-skill-remove]");
+  if(sr){
+    state.skills.splice(Number(sr.getAttribute("data-skill-remove")),1);
+    renderSkills(); refresh();
+  }
+});
+document.getElementById("addExp").addEventListener("click", function(){
+  state.experience.push(blankExp()); refreshAll();
+});
+document.getElementById("addEdu").addEventListener("click", function(){
+  state.education.push(blankEdu()); refreshAll();
+});
+document.getElementById("addLang").addEventListener("click", function(){
+  state.languages.push(blankLang()); refreshAll();
+});
+function addSkillFromInput(){
+  var input = document.getElementById("skillInput");
+  var parts = input.value.split(",").map(function(s){return s.trim();}).filter(Boolean);
+  parts.forEach(function(p){
+    if(state.skills.indexOf(p) < 0) state.skills.push(p);
+  });
+  input.value = "";
+  renderSkills(); refresh();
+}
+document.getElementById("addSkill").addEventListener("click", addSkillFromInput);
+document.getElementById("skillInput").addEventListener("keydown", function(e){
+  if(e.key === "Enter"){ e.preventDefault(); addSkillFromInput(); }
+});
+document.getElementById("layoutBtns").addEventListener("click", function(e){
+  var b = e.target.closest("[data-layout]"); if(!b) return;
+  state.layout = b.getAttribute("data-layout"); refreshAll();
+});
+var sw = document.getElementById("swatches");
+sw.innerHTML = THEMES.map(function(t){
+  return '<button type="button" class="swatch" title="'+t.name+'" aria-label="'+t.name+
+    '" data-theme="'+t.value+'" style="background:'+t.value+'"></button>';
+}).join("");
+sw.addEventListener("click", function(e){
+  var b = e.target.closest("[data-theme]"); if(!b) return;
+  state.theme = b.getAttribute("data-theme"); refreshAll();
+});
+
+/* Photo: downscale before storing so autosave stays small */
+document.getElementById("photoInput").addEventListener("change", function(e){
+  var file = e.target.files && e.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var max = 400, scale = Math.min(1, max / Math.max(img.width, img.height));
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      state.photo = canvas.toDataURL("image/jpeg", 0.85);
+      refreshAll();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = "";
+});
+document.getElementById("photoRemove").addEventListener("click", function(){
+  state.photo = ""; refreshAll();
+});
+
+/* Toolbar */
+document.getElementById("demoBtn").addEventListener("click", function(){
+  if(!confirm("Replace the current CV with the demo example?")) return;
+  state = demoState(); refreshAll();
+});
+document.getElementById("clearBtn").addEventListener("click", function(){
+  if(!confirm("Start from scratch? This clears everything on this device. Export JSON first if you want a backup.")) return;
+  state = emptyState(); refreshAll();
+});
+document.getElementById("exportBtn").addEventListener("click", function(){
+  var blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (state.name ? state.name.replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-") : "my") + "-cv.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+});
+document.getElementById("importBtn").addEventListener("click", function(){
+  document.getElementById("importFile").click();
+});
+document.getElementById("importFile").addEventListener("change", function(e){
+  var file = e.target.files && e.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      state = normalize(JSON.parse(reader.result));
+      refreshAll();
+      alert("CV imported successfully.");
+    }catch(err){ alert("That file could not be read as CV JSON."); }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+document.getElementById("printBtn").addEventListener("click", function(){ window.print(); });
+
+/* Mobile tabs */
+function setView(v){
+  document.body.setAttribute("data-view", v);
+  document.getElementById("tabEdit").classList.toggle("active", v === "edit");
+  document.getElementById("tabPreview").classList.toggle("active", v === "preview");
+  if(v === "preview") requestAnimationFrame(fitPreview);
+}
+document.getElementById("tabEdit").addEventListener("click", function(){ setView("edit"); });
+document.getElementById("tabPreview").addEventListener("click", function(){ setView("preview"); });
+window.addEventListener("resize", fitPreview);
+
+refreshAll();
+</script>
+</body>
+</html>
