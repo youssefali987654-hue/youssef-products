@@ -1,1 +1,549 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>منتجات يوسف</title><style>body{font-family:Arial,sans-serif;text-align:center;padding:40px;background:#f6f8fa}h1{color:#24292f}a{display:block;max-width:420px;margin:14px auto;padding:16px;background:#fff;border:1px solid #d0d7de;border-radius:10px;color:#0969da;text-decoration:none;font-size:20px}</style></head><body><h1>منتجات يوسف</h1><a href="game.html">لعبة قلب الحظ</a><a href="penalty.html">لعبة ضربات الجزاء</a><a href="memory.html">لعبة ذاكرة الكورة</a><a href="captions.html">أداة الكابشنات</a><a href="study.html">منظم المذاكرة</a><a href="invoice.html">أداة الفواتير</a><a href="expenses.html">متتبع المصاريف</a><a href="fitness.html">متتبع التمرين</a><a href="whatsapp.html">واتساب QR</a><a href="cv.html">صانع السيرة الذاتية</a></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>حاسبة القسط والتمويل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef3f1; --card:#ffffff; --card2:#f4f8f6; --ink:#12211c; --muted:#5d7269;
+    --line:#dce7e1; --brand:#0b6e4f; --brand2:#0a5a40; --brand-soft:#e2f2ea;
+    --accent:#e8a13a; --accent-soft:#fdf0dc; --bad:#c2410c; --good:#0b6e4f;
+    --shadow:0 10px 30px rgba(11,60,44,.10); --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1512; --card:#14201b; --card2:#182620; --ink:#e9f2ed; --muted:#9db4a9;
+      --line:#24362e; --brand:#2fbf8f; --brand2:#25a87a; --brand-soft:#173528;
+      --accent:#f0b45c; --accent-soft:#33270f; --bad:#fb923c; --good:#2fbf8f;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  h1,h2,h3,.num{font-family:"Cairo","IBM Plex Sans Arabic",sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 14px 44px}
+  header.hero{
+    background:linear-gradient(135deg,var(--brand2),var(--brand) 60%,#12805e);
+    color:#fff;border-radius:24px;padding:22px 20px 20px;box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+  }
+  header.hero::after{
+    content:"٪";position:absolute;inset-inline-end:-8px;bottom:-46px;
+    font-family:"Cairo",sans-serif;font-weight:900;font-size:170px;opacity:.13;line-height:1;
+  }
+  header.hero h1{margin:0 0 6px;font-size:clamp(24px,6vw,36px);font-weight:900;line-height:1.25}
+  header.hero p{margin:0;font-size:15px;opacity:.92;max-width:34em;line-height:1.7}
+  .grid{display:grid;gap:16px;margin-top:16px}
+  @media(min-width:880px){.grid{grid-template-columns:1.05fr .95fr;align-items:start}
+    .results-col{position:sticky;top:14px}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;box-shadow:var(--shadow)}
+  .card h2{margin:0 0 14px;font-size:19px;font-weight:800}
+  .field{margin-bottom:16px}
+  .field:last-child{margin-bottom:0}
+  .field-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+  label{font-weight:600;font-size:15px}
+  .input-box{display:flex;align-items:center;gap:6px;background:var(--card2);
+    border:1.5px solid var(--line);border-radius:12px;padding:0 10px;min-height:44px}
+  .input-box:focus-within{border-color:var(--brand)}
+  .input-box input{
+    width:110px;border:0;background:transparent;color:var(--ink);outline:none;
+    font-family:"Cairo",sans-serif;font-weight:800;font-size:17px;text-align:left;
+    direction:ltr;min-height:42px;padding:0;
+  }
+  .input-box .unit{color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
+  input[type=range]{width:100%;accent-color:var(--brand);height:36px;margin:2px 0 0;cursor:pointer}
+  .range-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:-4px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chip{
+    border:1.5px solid var(--line);background:var(--card2);color:var(--ink);
+    border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:700;font-size:14px;
+    cursor:pointer;min-height:38px;
+  }
+  .chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{
+    border:1.5px solid var(--line);background:var(--card2);color:var(--ink);border-radius:14px;
+    padding:10px 8px;font-family:inherit;cursor:pointer;min-height:56px;text-align:center;
+  }
+  .seg button b{display:block;font-size:15px}
+  .seg button span{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5}
+  .seg button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
+  .seg button[aria-pressed="true"] span{color:var(--ink);opacity:.75}
+  .hint{font-size:13px;color:var(--muted);line-height:1.7;margin:10px 0 0}
+  .warn{display:none;background:var(--accent-soft);border:1px solid var(--accent);
+    border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin-top:12px;line-height:1.7}
+  .warn.show{display:block}
+
+  .monthly-box{text-align:center;background:var(--brand-soft);border-radius:16px;padding:18px 12px 14px}
+  .monthly-box .lbl{font-size:14px;font-weight:700;color:var(--muted)}
+  .monthly-box .big{font-family:"Cairo",sans-serif;font-weight:900;
+    font-size:clamp(34px,9vw,48px);line-height:1.2;color:var(--brand)}
+  .monthly-box .big small{font-size:16px;font-weight:800}
+  .monthly-box .sub{font-size:14px;color:var(--muted)}
+  .rows{margin-top:14px;display:grid;gap:0}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    padding:10px 2px;border-bottom:1px dashed var(--line);font-size:15px}
+  .row:last-child{border-bottom:0}
+  .row .k{color:var(--muted);font-weight:600}
+  .row .v{font-family:"Cairo",sans-serif;font-weight:800;white-space:nowrap}
+  .row.total .k{color:var(--ink);font-weight:800}
+  .row.total .v{color:var(--brand);font-size:18px}
+  .row .v.extra{color:var(--bad)}
+  .bar{display:flex;height:16px;border-radius:999px;overflow:hidden;margin:16px 0 8px;background:var(--card2)}
+  .bar .p{background:var(--brand);transition:width .35s}
+  .bar .i{background:var(--accent);transition:width .35s}
+  .bar-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:600}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+  .btn{
+    width:100%;margin-top:16px;background:var(--brand);color:#fff;border:0;border-radius:14px;
+    padding:13px;font-family:"Cairo",sans-serif;font-weight:800;font-size:16px;cursor:pointer;min-height:50px;
+  }
+  .btn:active{background:var(--brand2)}
+  .btn.ghost{background:var(--card2);color:var(--ink);border:1.5px solid var(--line)}
+
+  details.schedule{margin-top:16px}
+  details.schedule summary{
+    cursor:pointer;font-family:"Cairo",sans-serif;font-weight:800;font-size:17px;
+    padding:6px 0;min-height:38px;list-style:none;display:flex;justify-content:space-between;align-items:center;
+  }
+  details.schedule summary::-webkit-details-marker{display:none}
+  details.schedule summary::after{content:"▾";color:var(--brand);font-size:20px}
+  details.schedule[open ] summary::after{content:"▴"}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  th,td{padding:8px 4px;text-align:left;border-bottom:1px solid var(--line);
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  th{color:var(--muted);font-weight:700;font-size:12px}
+  th:first-child,td:first-child{text-align:right}
+  td{font-family:"Cairo",sans-serif;font-weight:600}
+  tr.year-row td{background:var(--card2);font-weight:800;color:var(--brand)}
+
+  .compare-grid{display:grid;gap:14px}
+  @media(min-width:760px){.compare-grid{grid-template-columns:1fr 1fr}}
+  .offer{border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--card2)}
+  .offer.winner{border-color:var(--brand);background:var(--brand-soft)}
+  .offer h3{margin:0 0 12px;font-size:16px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+  .badge{display:none;background:var(--brand);color:#fff;font-size:12px;font-weight:800;
+    border-radius:999px;padding:3px 10px;font-family:"IBM Plex Sans Arabic",sans-serif}
+  .offer.winner .badge{display:inline-block}
+  .mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mini label{font-size:13px;display:block;margin-bottom:5px;color:var(--muted)}
+  .mini .input-box{min-height:42px;padding:0 8px;background:var(--card)}
+  .mini .input-box input{width:100%;min-width:0;font-size:15px;min-height:40px}
+  .offer .out{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:6px;font-size:14px}
+  .offer .out div{display:flex;justify-content:space-between;gap:10px}
+  .offer .out .k{color:var(--muted);font-weight:600}
+  .offer .out .v{font-family:"Cairo",sans-serif;font-weight:800;white-space:nowrap}
+  .verdict{margin-top:14px;border-radius:14px;padding:14px;background:var(--accent-soft);
+    border:1px solid var(--accent);font-weight:700;line-height:1.8;font-size:15px;text-align:center}
+  footer{color:var(--muted);font-size:13px;line-height:1.8;margin-top:18px;text-align:center;padding:0 8px}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>حاسبة القسط والتمويل</h1>
+    <p>اعرف قسطك الشهري وإجمالي اللي هتدفعه بالجنيه قبل ما توقّع — وجرّب مقدم ومدة وفايدة مختلفة، وقارن بين عرضين جنب بعض.</p>
+  </header>
+
+  <div class="grid">
+    <!-- المدخلات -->
+    <section class="card" aria-label="بيانات التمويل">
+      <h2>بيانات التمويل</h2>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="price">سعر المنتج كاش</label>
+          <div class="input-box"><input id="price" type="number" inputmode="numeric" min="0" step="500" value="60000"><span class="unit">ج.م</span></div>
+        </div>
+        <input type="range" id="priceRange" min="1000" max="1000000" step="1000" value="60000" aria-label="سعر المنتج">
+        <div class="range-scale"><span>1,000</span><span>1,000,000</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="down">المقدم</label>
+          <div class="input-box"><input id="down" type="number" inputmode="numeric" min="0" step="500" value="12000"><span class="unit">ج.م</span></div>
+        </div>
+        <input type="range" id="downRange" min="0" max="90" step="1" value="20" aria-label="نسبة المقدم">
+        <div class="range-scale"><span>بدون مقدم</span><span id="downPctLbl">20٪ من السعر</span><span>90٪</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="rate">الفايدة السنوية</label>
+          <div class="input-box"><input id="rate" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="24"><span class="unit">٪ / سنة</span></div>
+        </div>
+        <input type="range" id="rateRange" min="0" max="60" step="0.5" value="24" aria-label="الفايدة السنوية">
+        <div class="range-scale"><span>0٪</span><span>60٪</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="months">مدة التقسيط</label>
+          <div class="input-box"><input id="months" type="number" inputmode="numeric" min="1" max="120" step="1" value="24"><span class="unit">شهر</span></div>
+        </div>
+        <div class="chips" id="monthChips" role="group" aria-label="مدد جاهزة"></div>
+      </div>
+
+      <div class="field">
+        <label style="display:block;margin-bottom:8px">طريقة حساب الفايدة</label>
+        <div class="seg" id="typeSeg">
+          <button type="button" data-type="flat" aria-pressed="true">
+            <b>فايدة ثابتة (فلات)</b><span>الأشهر في المحلات وشركات التقسيط: الفايدة على أصل المبلغ كله طول المدة</span>
+          </button>
+          <button type="button" data-type="reducing" aria-pressed="false">
+            <b>فايدة متناقصة</b><span>طريقة البنوك: الفايدة على الرصيد المتبقي، فبتقل كل شهر</span>
+          </button>
+        </div>
+        <p class="hint">لو العرض مكتوب فيه «فايدة 2٪ شهريًا» فدي غالبًا فلات، يعني 24٪ سنويًا. اتأكد من الجهة قبل التوقيع، لأن نفس الرقم بالطريقتين بيفرق كتير.</p>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="fees">مصاريف إدارية / تأمين <span style="color:var(--muted);font-weight:500">(اختياري)</span></label>
+          <div class="input-box"><input id="fees" type="number" inputmode="numeric" min="0" step="100" value="0"><span class="unit">ج.م</span></div>
+        </div>
+      </div>
+
+      <div class="warn" id="warn"></div>
+    </section>
+
+    <!-- النتيجة -->
+    <div class="results-col">
+      <section class="card" aria-label="النتيجة">
+        <div class="monthly-box">
+          <div class="lbl">القسط الشهري</div>
+          <div class="big"><span id="rMonthly">0</span> <small>ج.م</small></div>
+          <div class="sub" id="rMonthlySub"></div>
+        </div>
+
+        <div class="rows">
+          <div class="row"><span class="k">المبلغ المموَّل (بعد المقدم)</span><span class="v" id="rPrincipal"></span></div>
+          <div class="row"><span class="k">إجمالي الفايدة</span><span class="v" id="rInterest"></span></div>
+          <div class="row"><span class="k">إجمالي الأقساط</span><span class="v" id="rInstallments"></span></div>
+          <div class="row"><span class="k">الزيادة عن سعر الكاش</span><span class="v extra" id="rExtra"></span></div>
+          <div class="row total"><span class="k">إجمالي اللي هتدفعه كله</span><span class="v" id="rTotal"></span></div>
+        </div>
+
+        <div class="bar" aria-hidden="true"><div class="p" id="barP"></div><div class="i" id="barI"></div></div>
+        <div class="bar-legend">
+          <span><span class="dot" style="background:var(--brand)"></span>أصل المبلغ <b id="legP"></b></span>
+          <span><span class="dot" style="background:var(--accent)"></span>الفايدة <b id="legI"></b></span>
+        </div>
+
+        <button class="btn" id="copyBtn" type="button">انسخ ملخص الحساب</button>
+        <button class="btn ghost" id="toCompareBtn" type="button">حط الحساب ده في «العرض الأول» تحت ↓</button>
+
+        <details class="schedule" id="scheduleBox">
+          <summary>جدول السداد شهر بشهر</summary>
+          <div id="scheduleWrap"></div>
+          <p class="hint">«المتبقي» هو أصل المبلغ اللي لسه عليك بعد دفع قسط الشهر ده.</p>
+        </details>
+      </section>
+    </div>
+  </div>
+
+  <!-- المقارنة -->
+  <section class="card" style="margin-top:16px" aria-label="مقارنة عرضين">
+    <h2>قارن بين عرضين</h2>
+    <div class="compare-grid" id="compareGrid"></div>
+    <div class="verdict" id="verdict"></div>
+    <p class="hint">المقارنة على «إجمالي اللي هتدفعه كله» (مقدم + أقساط)، مش على القسط الشهري بس — قسط أصغر على مدة أطول ممكن يطلع أغلى في الآخر.</p>
+  </section>
+
+  <footer>الأرقام تقديرية للاسترشاد، والجهة المموّلة ممكن تضيف مصاريف أو شروط تانية. راجع العقد وإجمالي المبلغ المستحق قبل التوقيع.</footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- حسابات نقية (قابلة للاختبار) ---------- */
+function computeLoan(o){
+  var price  = Math.max(0, +o.price  || 0);
+  var down   = Math.min(price, Math.max(0, +o.down || 0));
+  var rate   = Math.min(200, Math.max(0, +o.rate || 0));       // ٪ سنويًا
+  var months = Math.min(360, Math.max(1, Math.round(+o.months || 1)));
+  var fees   = Math.max(0, +o.fees || 0);
+  var type   = o.type === "reducing" ? "reducing" : "flat";
+  var principal = price - down;
+
+  var monthly, totalInterest;
+  if (principal <= 0){ monthly = 0; totalInterest = 0; }
+  else if (type === "flat"){
+    totalInterest = principal * (rate/100) * (months/12);
+    monthly = (principal + totalInterest) / months;
+  } else {
+    var r = rate/100/12;
+    monthly = r === 0 ? principal/months
+                      : principal * r / (1 - Math.pow(1+r, -months));
+    totalInterest = monthly*months - principal;
+  }
+
+  var schedule = [], balance = principal;
+  for (var m = 1; m <= months; m++){
+    var interestPart, principalPart;
+    if (type === "flat"){
+      interestPart  = months ? totalInterest/months : 0;
+      principalPart = months ? principal/months : 0;
+    } else {
+      interestPart  = balance * (rate/100/12);
+      principalPart = monthly - interestPart;
+    }
+    if (m === months){ principalPart = balance; }
+    balance = Math.max(0, balance - principalPart);
+    schedule.push({month:m, payment:principalPart+interestPart,
+                   principal:principalPart, interest:interestPart, balance:balance});
+  }
+
+  var totalInstallments = monthly * months;
+  var totalPaid = down + fees + totalInstallments;
+  return {
+    price:price, down:down, rate:rate, months:months, fees:fees, type:type,
+    principal:principal, monthly:monthly, totalInterest:totalInterest,
+    totalInstallments:totalInstallments, totalPaid:totalPaid,
+    extra: totalPaid - price,
+    extraPct: price > 0 ? (totalPaid - price)/price*100 : 0,
+    schedule:schedule
+  };
+}
+if (typeof module !== "undefined" && module.exports) module.exports = { computeLoan: computeLoan };
+
+/* ---------- واجهة ---------- */
+if (typeof document !== "undefined") (function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function fmt(n){ return Math.round(n).toLocaleString("en-US"); }
+  function money(n){ return fmt(n) + " ج.م"; }
+  function num(id){ var v = parseFloat($(id).value); return isNaN(v) ? 0 : v; }
+
+  var state = { type:"flat" };
+
+  /* شرائح المدد */
+  var chipMonths = [6,12,18,24,36,48,60];
+  var chipsBox = $("monthChips");
+  chipMonths.forEach(function(m){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = m + " شهر";
+    b.setAttribute("aria-pressed", m === 24 ? "true" : "false");
+    b.addEventListener("click", function(){ $("months").value = m; render(); });
+    chipsBox.appendChild(b);
+  });
+
+  /* نوع الفايدة */
+  $("typeSeg").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-type]"); if(!btn) return;
+    state.type = btn.getAttribute("data-type");
+    Array.prototype.forEach.call(this.querySelectorAll("button"), function(b){
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+    render();
+  });
+
+  /* مزامنة السلايدرز */
+  $("priceRange").addEventListener("input", function(){
+    $("price").value = this.value;
+    var pct = +$("downRange").value;
+    $("down").value = Math.round(num("price") * pct/100);
+    render();
+  });
+  $("downRange").addEventListener("input", function(){
+    $("down").value = Math.round(num("price") * (+this.value)/100);
+    render();
+  });
+  $("rateRange").addEventListener("input", function(){ $("rate").value = this.value; render(); });
+
+  ["price","down","rate","months","fees"].forEach(function(id){
+    $(id).addEventListener("input", render);
+  });
+
+  var last = null;
+
+  function render(){
+    var price = num("price"), down = num("down");
+    /* مزامنة السلايدرز من الخانات */
+    $("priceRange").value = Math.min(1000000, Math.max(1000, price || 1000));
+    $("rateRange").value  = Math.min(60, Math.max(0, num("rate")));
+    var pct = price > 0 ? Math.round(Math.min(down,price)/price*100) : 0;
+    $("downRange").value = Math.min(90, pct);
+    $("downPctLbl").textContent = pct + "٪ من السعر";
+
+    Array.prototype.forEach.call(chipsBox.children, function(c, i){
+      c.setAttribute("aria-pressed", chipMonths[i] === Math.round(num("months")) ? "true" : "false");
+    });
+
+    var warn = $("warn"), msgs = [];
+    if (price <= 0) msgs.push("اكتب سعر المنتج عشان الحساب يطلع.");
+    if (down > price && price > 0) msgs.push("المقدم أكبر من السعر — اتحسب على إنه السعر كله، ومفيش تمويل.");
+    if (num("months") < 1) msgs.push("المدة لازم تكون شهر على الأقل.");
+    warn.textContent = msgs.join(" ");
+    warn.className = "warn" + (msgs.length ? " show" : "");
+
+    var r = computeLoan({price:price, down:down, rate:num("rate"),
+                         months:num("months"), fees:num("fees"), type:state.type});
+    last = r;
+
+    $("rMonthly").textContent = fmt(r.monthly);
+    $("rMonthlySub").textContent = r.principal > 0
+      ? "كل شهر لمدة " + r.months + " شهر" + (r.months >= 12 ? " (" + (r.months/12).toLocaleString("ar-EG",{maximumFractionDigits:1}) + " سنة)" : "")
+      : "مفيش مبلغ مموَّل";
+    $("rPrincipal").textContent = money(r.principal);
+    $("rInterest").textContent = money(r.totalInterest);
+    $("rInstallments").textContent = money(r.totalInstallments);
+    $("rExtra").textContent = money(r.extra) + (r.price>0 ? " (" + r.extraPct.toFixed(1) + "٪)" : "");
+    $("rTotal").textContent = money(r.totalPaid);
+
+    var tot = r.principal + r.totalInterest;
+    var pPct = tot > 0 ? r.principal/tot*100 : 100;
+    $("barP").style.width = pPct + "%";
+    $("barI").style.width = (100-pPct) + "%";
+    $("legP").textContent = money(r.principal);
+    $("legI").textContent = money(r.totalInterest);
+
+    renderSchedule(r);
+  }
+
+  function renderSchedule(r){
+    if (!r.schedule.length || r.principal <= 0){
+      $("scheduleWrap").innerHTML = "<p class='hint'>مفيش جدول سداد لأن مفيش مبلغ مموَّل.</p>";
+      return;
+    }
+    var html = "<table><thead><tr><th>الشهر</th><th>القسط</th><th>منه أصل</th><th>منه فايدة</th><th>المتبقي</th></tr></thead><tbody>";
+    r.schedule.forEach(function(row){
+      html += "<tr><td>" + row.month + "</td><td>" + fmt(row.payment) + "</td><td>" +
+              fmt(row.principal) + "</td><td>" + fmt(row.interest) + "</td><td>" +
+              fmt(row.balance) + "</td></tr>";
+      if (row.month % 12 === 0 && row.month < r.months){
+        html += "<tr class='year-row'><td colspan='5'>خلصت السنة " + (row.month/12) +
+                " — المتبقي عليك " + money(row.balance) + "</td></tr>";
+      }
+    });
+    html += "</tbody></table>";
+    $("scheduleWrap").innerHTML = html;
+  }
+
+  /* نسخ الملخص */
+  $("copyBtn").addEventListener("click", function(){
+    if (!last) return;
+    var r = last, btn = this;
+    var text = "حساب قسط:\n" +
+      "السعر كاش: " + money(r.price) + "\n" +
+      "المقدم: " + money(r.down) + "\n" +
+      "المبلغ المموَّل: " + money(r.principal) + "\n" +
+      "الفايدة: " + r.rate + "٪ سنويًا (" + (r.type==="flat" ? "ثابتة/فلات" : "متناقصة") + ") على " + r.months + " شهر\n" +
+      "القسط الشهري: " + money(r.monthly) + "\n" +
+      "إجمالي الفايدة: " + money(r.totalInterest) + "\n" +
+      (r.fees ? "مصاريف إدارية: " + money(r.fees) + "\n" : "") +
+      "إجمالي اللي هيتدفع: " + money(r.totalPaid) + " (زيادة " + money(r.extra) + " عن الكاش)";
+    function done(){ btn.textContent = "اتنسخ ✓ الصقه في أي مكان"; setTimeout(function(){ btn.textContent = "انسخ ملخص الحساب"; }, 2200); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch(e){ btn.textContent = "النسخ مش متاح هنا"; }
+      document.body.removeChild(ta);
+    }
+  });
+
+  /* ---------- مقارنة عرضين ---------- */
+  var offers = [
+    {name:"العرض الأول",  price:60000, down:12000, rate:24, months:24, type:"flat"},
+    {name:"العرض الثاني", price:60000, down:6000,  rate:30, months:36, type:"flat"}
+  ];
+  var grid = $("compareGrid");
+
+  offers.forEach(function(o, idx){
+    var div = document.createElement("div");
+    div.className = "offer"; div.id = "offer" + idx;
+    div.innerHTML =
+      "<h3>" + o.name + "<span class='badge'>الأوفر إجمالًا ✓</span></h3>" +
+      "<div class='mini'>" +
+        field(idx,"price","السعر كاش (ج.م)") + field(idx,"down","المقدم (ج.م)") +
+        field(idx,"rate","الفايدة ٪ سنويًا") + field(idx,"months","المدة (شهر)") +
+      "</div>" +
+      "<div class='chips' style='margin-top:10px'>" +
+        "<button type='button' class='chip' data-o='" + idx + "' data-t='flat'>فلات</button>" +
+        "<button type='button' class='chip' data-o='" + idx + "' data-t='reducing'>متناقصة</button>" +
+      "</div>" +
+      "<div class='out'>" +
+        "<div><span class='k'>القسط الشهري</span><span class='v' data-out='monthly'></span></div>" +
+        "<div><span class='k'>إجمالي الفايدة</span><span class='v' data-out='interest'></span></div>" +
+        "<div><span class='k'>إجمالي اللي هتدفعه</span><span class='v' data-out='total'></span></div>" +
+      "</div>";
+    grid.appendChild(div);
+    function field(i, key, label){
+      return "<div><label for='o" + i + key + "'>" + label + "</label>" +
+        "<div class='input-box'><input id='o" + i + key + "' type='number' inputmode='decimal' min='0' value='" + offers[i][key] + "'></div></div>";
+    }
+  });
+
+  function readOffer(idx){
+    var o = offers[idx];
+    ["price","down","rate","months"].forEach(function(k){
+      var v = parseFloat($("o"+idx+k).value); o[k] = isNaN(v) ? 0 : v;
+    });
+    return computeLoan(o);
+  }
+
+  function renderCompare(){
+    var res = [readOffer(0), readOffer(1)];
+    res.forEach(function(r, idx){
+      var box = $("offer"+idx);
+      box.querySelector("[data-out='monthly']").textContent  = money(r.monthly);
+      box.querySelector("[data-out='interest']").textContent = money(r.totalInterest);
+      box.querySelector("[data-out='total']").textContent    = money(r.totalPaid);
+      Array.prototype.forEach.call(box.querySelectorAll(".chip[data-t]"), function(c){
+        c.setAttribute("aria-pressed", c.getAttribute("data-t") === offers[idx].type ? "true" : "false");
+      });
+      box.classList.remove("winner");
+    });
+    var diff = res[0].totalPaid - res[1].totalPaid;
+    var v = $("verdict");
+    if (Math.abs(diff) < 1){
+      v.textContent = "العرضين زي بعض بالظبط في الإجمالي — اختار اللي قسطه الشهري أريح لميزانيتك.";
+    } else {
+      var win = diff < 0 ? 0 : 1;
+      $("offer"+win).classList.add("winner");
+      var monthlyNote = "";
+      if (res[win].monthly > res[1-win].monthly)
+        monthlyNote = " صحيح قسطه الشهري أكبر بـ" + money(res[win].monthly - res[1-win].monthly) +
+                      "، بس بيخلص بدري وبيوفّر في الإجمالي.";
+      v.textContent = "«" + offers[win].name + "» أوفر بـ" + money(Math.abs(diff)) +
+                      " في الإجمالي." + monthlyNote;
+    }
+  }
+
+  grid.addEventListener("input", renderCompare);
+  grid.addEventListener("click", function(e){
+    var c = e.target.closest(".chip[data-t]"); if(!c) return;
+    offers[+c.getAttribute("data-o")].type = c.getAttribute("data-t");
+    renderCompare();
+  });
+
+  $("toCompareBtn").addEventListener("click", function(){
+    offers[0] = {name:"العرض الأول", price:num("price"), down:num("down"),
+                 rate:num("rate"), months:num("months"), type:state.type};
+    ["price","down","rate","months"].forEach(function(k){ $("o0"+k).value = offers[0][k]; });
+    renderCompare();
+    $("compareGrid").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  render();
+  renderCompare();
+})();
+</script>
+</body>
+</html>
