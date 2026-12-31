@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>مولّد الكابشنات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f8; --surface:#ffffff; --surface2:#f6f8fd; --ink:#151a2e; --muted:#5d6580;
+    --line:#dde3f0; --primary:#4338ca; --primary-ink:#ffffff; --accent:#ff5a3c; --accent2:#f59e0b;
+    --chip:#eef0fa; --chip-on:#151a2e; --chip-on-ink:#ffffff; --tag:#4338ca; --ok:#0f766e;
+    --shadow:0 10px 30px rgba(21,26,46,.08); --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1020; --surface:#171b31; --surface2:#1d2240; --ink:#f2f4ff; --muted:#a7aec9;
+      --line:#2a3054; --primary:#818cf8; --primary-ink:#10132a; --accent:#ff7a5c; --accent2:#fbbf24;
+      --chip:#222849; --chip-on:#f2f4ff; --chip-on-ink:#151a2e; --tag:#a5b4fc; --ok:#2dd4bf;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit;min-height:40px}
+  input{font-family:inherit}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 8px}
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:linear-gradient(135deg,#1e1b4b 0%,#4338ca 55%,#7c3aed 100%);
+    color:#fff;border-radius:24px;padding:26px 22px 22px;position:relative;overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  .hero::after{
+    content:"";position:absolute;inset-inline-end:-60px;top:-60px;width:220px;height:220px;
+    border-radius:50%;background:radial-gradient(circle,rgba(255,90,60,.55),transparent 65%);
+  }
+  .hero::before{
+    content:"";position:absolute;inset-inline-start:-40px;bottom:-90px;width:200px;height:200px;
+    border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.45),transparent 65%);
+  }
+  .hero h1{margin:0 0 6px;font-size:clamp(26px,6vw,40px);font-weight:900;line-height:1.25;position:relative;z-index:1}
+  .hero h1 .hl{color:#fbbf24}
+  .hero p{margin:0;color:#d9dbff;font-size:15px;font-weight:600;position:relative;z-index:1;max-width:560px;line-height:1.7}
+  .topic-box{position:relative;z-index:1;margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+  .topic-box input{
+    flex:1 1 240px;min-height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.12);color:#fff;padding:0 16px;font-size:16px;font-weight:700;outline:none;
+  }
+  .topic-box input::placeholder{color:#c7c9f5;font-weight:600}
+  .topic-box input:focus{border-color:#fbbf24;background:rgba(255,255,255,.18)}
+  .topic-hint{position:relative;z-index:1;margin-top:8px;font-size:12.5px;color:#b9bcf0;font-weight:600}
+
+  /* ---------- controls ---------- */
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:16px;box-shadow:var(--shadow)}
+  .group{margin-bottom:16px}
+  .group:last-child{margin-bottom:0}
+  .group-label{font-weight:900;font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .group-label .dot{width:9px;height:9px;border-radius:3px;background:var(--accent);flex:none}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;
+    background:var(--chip);color:var(--ink);font-weight:800;font-size:14.5px;
+    border:2px solid transparent;transition:transform .12s,background .12s;min-height:44px;
+  }
+  .chip svg{width:18px;height:18px;flex:none}
+  .chip:active{transform:scale(.96)}
+  .chip[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink)}
+  .chip.cat[aria-pressed="true"]{background:var(--cat,#151a2e);color:#fff}
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px;
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:var(--shadow);
+    position:sticky;top:8px;z-index:20;
+  }
+  .tab{border-radius:11px;padding:10px 4px;font-weight:900;font-size:14.5px;color:var(--muted);min-height:46px;position:relative}
+  .tab[aria-selected="true"]{background:var(--primary);color:var(--primary-ink)}
+  .tab .badge{
+    display:inline-block;min-width:20px;padding:0 5px;margin-inline-start:4px;border-radius:999px;
+    background:var(--accent);color:#fff;font-size:11.5px;font-weight:900;line-height:20px;vertical-align:2px;
+  }
+
+  /* ---------- results ---------- */
+  .results-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 2px 12px;flex-wrap:wrap}
+  .results-head h2{margin:0;font-size:19px;font-weight:900}
+  .results-head .sub{color:var(--muted);font-size:13px;font-weight:700}
+  .mini-btn{
+    display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;
+    background:var(--surface);border:1.5px solid var(--line);font-weight:800;font-size:13.5px;min-height:40px;
+  }
+  .mini-btn:active{transform:scale(.96)}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media (min-width:760px){ .grid{grid-template-columns:1fr 1fr} .panel{padding:22px} }
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;
+    animation:pop .35s ease both;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.card{animation:none}html{scroll-behavior:auto}}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .kind{font-size:12px;font-weight:900;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:3px 10px;border-radius:999px}
+  .chars{font-size:12px;color:var(--muted);font-weight:700}
+  .cap-text{font-size:17.5px;font-weight:700;line-height:1.85;white-space:pre-line;margin:0}
+  .cap-tags{font-size:13.5px;font-weight:700;line-height:1.9;color:var(--tag);word-break:break-word;margin:0}
+  .idea-title{font-size:18px;font-weight:900;margin:0;line-height:1.5}
+  .idea-hook{margin:0;font-size:15.5px;font-weight:700;line-height:1.8;background:var(--surface2);border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
+  .idea-hook b{color:var(--accent)}
+  .beats{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+  .beats li{display:flex;gap:9px;font-size:14.5px;font-weight:600;line-height:1.7;color:var(--ink)}
+  .beats .n{
+    flex:none;width:23px;height:23px;border-radius:8px;background:var(--primary);color:var(--primary-ink);
+    font-size:12.5px;font-weight:900;display:grid;place-items:center;margin-top:2px;
+  }
+  .card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+  .act{
+    flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:10px 12px;border-radius:12px;font-weight:900;font-size:14px;min-height:46px;
+    background:var(--surface2);border:1.5px solid var(--line);color:var(--ink);transition:transform .12s;
+  }
+  .act svg{width:17px;height:17px;flex:none}
+  .act:active{transform:scale(.96)}
+  .act.main{background:var(--primary);color:var(--primary-ink);border-color:transparent}
+  .act.fav{flex:0 0 52px}
+  .act.fav.on{background:var(--accent);color:#fff;border-color:transparent}
+  .act.danger{color:#dc2626}
+  .empty{
+    text-align:center;padding:44px 20px;background:var(--surface);border:1.5px dashed var(--line);
+    border-radius:var(--radius);color:var(--muted);font-weight:700;line-height:1.9;
+  }
+  .empty .big{font-size:19px;font-weight:900;color:var(--ink);display:block;margin-bottom:4px}
+
+  /* ---------- sticky generate ---------- */
+  .dock{
+    position:fixed;inset-inline:0;bottom:0;z-index:30;
+    padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:linear-gradient(to top,var(--bg) 72%,transparent);
+  }
+  .dock-inner{max-width:1020px;margin:0 auto}
+  .generate{
+    width:100%;min-height:58px;border-radius:16px;background:var(--accent);color:#fff;
+    font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:10px;
+    box-shadow:0 12px 28px rgba(255,90,60,.4);transition:transform .12s;
+  }
+  .generate:active{transform:scale(.98)}
+  .generate svg{width:22px;height:22px}
+  .generate[hidden]{display:none}
+
+  .toast{
+    position:fixed;inset-inline:0;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:flex;justify-content:center;z-index:40;pointer-events:none;padding:0 16px;
+  }
+  .toast span{
+    background:var(--ink);color:var(--bg);font-weight:900;font-size:14.5px;padding:11px 20px;border-radius:999px;
+    opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s;box-shadow:var(--shadow);text-align:center;
+  }
+  .toast.show span{opacity:1;transform:none}
+  footer{color:var(--muted);font-size:12.5px;font-weight:600;text-align:center;padding:22px 16px 6px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>كابشن يوقف <span class="hl">السكرول</span>… في ثانية</h1>
+    <p>اختار المجال والمنصة والمزاج، واكتب موضوع الفيديو لو حابب، وخد كابشنات مصرية جاهزة للنسخ مع هاشتاجات وأفكار ريلز.</p>
+    <div class="topic-box">
+      <input id="topic" type="text" maxlength="70" autocomplete="off" placeholder="موضوع الفيديو (اختياري)…" aria-label="موضوع الفيديو" />
+    </div>
+    <div class="topic-hint" id="topicHint"></div>
+  </header>
+
+  <section class="panel" aria-label="إعدادات التوليد">
+    <div class="group">
+      <div class="group-label"><span class="dot"></span>المجال</div>
+      <div class="chips" id="catChips"></div>
+    </div>
+    <div class="group">
+      <div class="group-label"><span class="dot"></span>المنصة</div>
+      <div class="chips" id="platChips"></div>
+    </div>
+    <div class="group">
+      <div class="group-label"><span class="dot"></span>المزاج</div>
+      <div class="chips" id="moodChips"></div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="أقسام الأداة">
+    <button class="tab" role="tab" data-tab="captions" aria-selected="true">كابشنات</button>
+    <button class="tab" role="tab" data-tab="tags" aria-selected="false">هاشتاجات</button>
+    <button class="tab" role="tab" data-tab="ideas" aria-selected="false">أفكار ريلز</button>
+    <button class="tab" role="tab" data-tab="favs" aria-selected="false">المفضلة<span class="badge" id="favBadge" hidden>0</span></button>
+  </nav>
+
+  <div class="results-head">
+    <div>
+      <h2 id="resultsTitle">كابشنات جاهزة</h2>
+      <div class="sub" id="resultsSub"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="mini-btn" id="copyAllBtn">نسخ الكل</button>
+      <button class="mini-btn" id="clearFavsBtn" hidden>مسح المفضلة</button>
+    </div>
+  </div>
+
+  <main class="grid" id="results"></main>
+
+  <footer>كل دوسة على زر التوليد بتطلع تركيبات جديدة من غير تكرار اللي فات.<br>المفضلة بتتحفظ على جهازك وبتفضل موجودة لما ترجع.</footer>
+</div>
+
+<div class="dock">
+  <div class="dock-inner">
+    <button class="generate" id="generateBtn"></button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span></div>
+
+<script>
+"use strict";
+/* ================= البيانات ================= */
+var ICONS = {
+  ball:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6H10.1L9 9.2z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9L15 9.2M17.5 19.5L13.9 12.8M6.5 19.5l3.6-6.7M3.5 9L9 9.2"/></svg>',
+  laugh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M7 14c1 2.4 2.8 3.6 5 3.6S16 16.4 17 14"/><path d="M8.5 9.5h.01M15.5 9.5h.01" stroke-width="3"/></svg>',
+  food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v7M3.5 3v4a2.5 2.5 0 0 0 5 0V3M6 10v11M17 3c-1.8 1.5-2.5 4-2.5 6.5 0 2 .8 3 2.5 3v8.5M17 3v18"/></svg>',
+  chip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 7V3M14 7V3M10 21v-4M14 21v-4M7 10H3M7 14H3M21 10h-4M21 14h-4"/></svg>',
+  film:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5C6 16.5 3 13.3 3 9.6 3 6.8 5.1 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 18.9 5 21 6.8 21 9.6c0 3.7-3 6.9-9 10.9z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>',
+  dice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="3"/></svg>'
+};
+
+var CATS = {
+  football:{ name:"كورة", icon:"ball", color:"#16a34a", def:"اللقطة دي",
+    hint:"مثال: هدف في الدقيقة 90، خروج من الكأس، تصدي مستحيل…",
+    hooks:[
+      "اللي حصل في {t} قلب الماتش كله في ثانية واحدة",
+      "لو شفت {t} ومقلبكش قلبك، يبقى انت مش بتتفرج على كورة",
+      "{t} دي مش لقطة عادية… دي لقطة هتفضل تتعاد سنين",
+      "ثانية واحدة بس كانت كفاية تغيّر كل حاجة",
+      "المدرج كله قام على رجليه… وانت هتفهم ليه دلوقتي",
+      "دي اللحظة اللي الجمهور بيستناها طول الموسم",
+      "محدش كان متوقع اللي حصل، حتى المعلق سكت",
+      "{t} علمتنا إن الكورة مبتخلصش غير مع الصفارة",
+      "ارجع شوفها تاني… كل مرة هتكتشف تفصيلة جديدة",
+      "الضغط كان على آخره، واللي حصل بعد كده تاريخ",
+      "دي مش كورة وبس، دي أعصاب وقلب وروح",
+      "لو دي مش أحلى لقطة في الجولة، أومال إيه؟"
+    ],
+    lines:[
+      "الكورة بتكافئ اللي بيصدق لآخر ثانية",
+      "في ماتشات بتتنسي، وفي لحظات بتفضل عايشة معانا",
+      "الفرحة دي مبتتشريش، دي بتتعاش",
+      "كل تعب الموسم بيتلخص في لحظة زي دي",
+      "الجمهور ده يستاهل يفرح، والفرحة جت في وقتها",
+      "أحلى ما في الكورة إنها دايمًا عندها مفاجأة مخبياها",
+      "اللي بيلعب بقلبه عمره ما بيخسر حتى لو النتيجة قالت غير كده",
+      "دي روح الفريق الحقيقية، باينة من غير ما حد يتكلم",
+      "ماتش واحد يقدر يغيّر مزاج مدينة بحالها",
+      "اللحظات دي هي اللي بتخلينا نرجع نتفرج كل مرة",
+      "من أول دقيقة لآخر دقيقة، الأعصاب كانت على المحك",
+      "التاريخ بيكتب نفسه في لحظات محدش بيخططلها"
+    ],
+    questions:[
+      "انت شايفها لقطة الموسم ولا لسه في أحلى؟",
+      "لو كنت مكان المدرب، كنت هتعمل إيه؟",
+      "مين نجم الماتش الحقيقي في رأيك؟",
+      "تتوقع اللي جاي أحلى ولا دي كانت الذروة؟",
+      "أول كلمة جت في بالك وانت بتتفرج كانت إيه؟",
+      "دي تستاهل تتحط في كتب الكورة ولا أنا مبالغ؟",
+      "مين أكتر لاعب اتظلم في التقييمات بعد الماتش ده؟",
+      "لو اللقطة دي حصلت لفريقك، كنت هتعمل إيه؟"
+    ],
+    ctas:[
+      "اكتب رأيك في الكومنتات وخليك صريح",
+      "ابعتها لصاحبك اللي فاته الماتش",
+      "احفظ الفيديو عشان ترجعله وقت ما تحب تفرح",
+      "تابعنا عشان اللقطات الجاية أقوى",
+      "اعمل منشن للي كان بيقول الماتش خلص",
+      "شاركها في الستوري وخلي الكل يشوفها",
+      "قولنا توقعك للماتش الجاي في كومنت",
+      "لو عجبتك اللقطة دوس لايك وخلينا نكمل"
+    ],
+    tags:{
+      core:["#كورة","#كرة_قدم","#الدوري_المصري","#الأهلي","#الزمالك","#منتخب_مصر","#ماتش","#هدف","#كورة_مصرية","#football"],
+      trend:["#ترند","#اكسبلور","#ريلز","#fyp","#viral","#لقطة_الموسم","#هدف_عالمي","#footballtiktok","#soccer"],
+      niche:["#تحليل_كروي","#جمهور_الكورة","#أخبار_الكورة","#ملخص_الماتش","#نجوم_الكورة","#الكورة_في_مصر","#عشاق_الكورة","#تكتيك"]
+    },
+    ideas:[
+      {t:"إعادة اللقطة بثلاث سرعات",h:"«استنى… شوفها بالبطيء وهتفهم العبقرية»",b:["ابدأ باللقطة بسرعتها الطبيعية من غير أي كلام","أعدها بالبطيء مع تجميد عند لحظة القرار","اختم بسؤال: دي مهارة ولا حظ؟"]},
+      {t:"توقع النتيجة قبل الماتش",h:"«أنا هقول توقعي قبل ما الماتش يبدأ… ونشوف»",b:["اعرض توقعك للنتيجة والهداف في أول 3 ثواني","اطلب من الجمهور يكتب توقعه في الكومنتات","بعد الماتش انشر جزء تاني تقارن فيه التوقعات"]},
+      {t:"غلطة واحدة قلبت كل حاجة",h:"«الماتش ده خسر بسبب قرار واحد بس»",b:["اعرض اللقطة اللي بدأت منها المشكلة","اشرح ببساطة إيه البديل الصح","اختم بسؤال عن المسؤول الحقيقي"]},
+      {t:"رد فعل الجمهور",h:"«شوف وشوش الناس في اللحظة دي»",b:["ابدأ بأقوى رد فعل في أول ثانية","رتب اللقطات من الأهدى للأجنّ","اختم بأكتر رد فعل مضحك أو مؤثر"]},
+      {t:"أرقام محدش بيقولها",h:"«رقم واحد هيغيّر نظرتك للاعب ده»",b:["ابدأ بالرقم الصادم على الشاشة","قارنه برقم لاعب مشهور عالميًا","اختم بسؤال: يستاهل التقدير ده ولا لأ؟"]},
+      {t:"لو حصلت في الدوري الإنجليزي",h:"«تخيل اللقطة دي حصلت في إنجلترا…»",b:["اعرض اللقطة المصرية الأول","قارنها بلقطة عالمية شبيهة","اسأل الجمهور: مين الأحلى؟"]}
+    ]
+  },
+  comedy:{ name:"كوميديا", icon:"laugh", color:"#f59e0b", def:"الموقف ده",
+    hint:"مثال: أول يوم شغل، قعدة عيلة، مواصلات الصبح…",
+    hooks:[
+      "أنا كنت فاكر {t} هيعدي عادي… كنت غلطان أوي",
+      "لو حصل معاك {t} قبل كده، انت مش لوحدك",
+      "محدش بيحكي عن الجزء ده من {t}",
+      "استنى للآخر، لأن اللي حصل محدش يتوقعه",
+      "دي مش مبالغة… ده اللي حصل بالحرف",
+      "كلنا مرينا بـ{t} بس محدش بيحب يعترف",
+      "أنا ضحكت على نفسي قبل ما تضحكوا عليا",
+      "اليوم بدأ عادي جدًا… وبعدين حصل ده",
+      "لو انت مصري، أكيد عشت اللحظة دي",
+      "حاولت أبقى جد، بس {t} كان له رأي تاني",
+      "دي اللحظة اللي بتحس فيها إن الكون بيهزر معاك",
+      "شوف وشي في آخر الفيديو وهتفهم كل حاجة"
+    ],
+    lines:[
+      "الضحك على المصيبة أرخص من العلاج النفسي",
+      "إحنا بنضحك عشان لو عيطنا هنطول",
+      "الحياة صعبة، بس المواقف دي بتسهلها شوية",
+      "كل واحد فينا عنده نسخة من الموقف ده مخبيها",
+      "اللي بيضحكك النهاردة كان بيوجعك امبارح",
+      "المصري بيحوّل أي مصيبة لنكتة في ثانيتين",
+      "أحلى ضحكة هي اللي بتيجي من غير ما تستناها",
+      "لو ماضحكتش، يبقى الفيديو ده مش ليك أصلًا",
+      "إحنا مش بنمثل، إحنا كده في الحقيقة",
+      "المواقف المحرجة هي أحلى ذكريات بعدين",
+      "كل ما تقول خلاص فهمت الحياة، تعمل فيك كده",
+      "الضحك مع الناس الحلوة بيضاعف الفرحة"
+    ],
+    questions:[
+      "حصل معاك موقف شبه ده قبل كده؟",
+      "انت من فريق اللي بيضحك ولا اللي بيتكسف؟",
+      "أكتر جزء ضحكك كان إيه؟",
+      "لو كنت مكاني كنت هتعمل إيه؟",
+      "مين صاحبك اللي أكيد هيعمل كده؟",
+      "أعيد الموقف ده تاني ولا كفاية فضايح؟",
+      "إيه أغرب موقف حصلك الأسبوع ده؟",
+      "تقييمك للموقف من 10 في الإحراج؟"
+    ],
+    ctas:[
+      "اعمل منشن لصاحبك اللي ده بيحصله دايمًا",
+      "ابعتها للي محتاج يضحك النهاردة",
+      "اكتب موقفك في الكومنتات وخلينا نضحك سوا",
+      "تابعنا عشان الضحك جاي كتير",
+      "احفظها لليوم اللي مزاجك فيه وحش",
+      "شاركها في الستوري واكتب أكتر جزء ضحكك",
+      "لو ضحكت بجد، دوس لايك ومتخبيش",
+      "قولنا نعمل جزء تاني ولا لأ"
+    ],
+    tags:{
+      core:["#كوميديا","#ضحك","#مصري","#كوميديا_مصرية","#نكت","#ضحك_مصري","#funny","#comedy"],
+      trend:["#ترند","#اكسبلور","#ريلز","#fyp","#viral","#ضحك_من_القلب","#ميمز","#memes"],
+      niche:["#مواقف_مضحكة","#يوميات_مصري","#ضحك_وبس","#اسكتش","#تمثيل_كوميدي","#خفة_دم","#ضحكة_النهاردة"]
+    },
+    ideas:[
+      {t:"موقف حصل مع كل مصري",h:"«لو انت مصري، أكيد ده حصلك»",b:["ابدأ بالموقف في أول ثانيتين من غير مقدمة","بالغ في رد الفعل شوية عشان الكوميديا","اختم بسؤال: حصل معاك ولا لأ؟"]},
+      {t:"توقعات مقابل الواقع",h:"«أنا كنت متخيل اليوم هيبقى كده…»",b:["اعرض التوقع المثالي بسرعة","اقطع فجأة على الواقع الكارثي","كرر المقارنة مرتين بإيقاع أسرع"]},
+      {t:"شخصيات في كل بيت مصري",h:"«في كل بيت في الشخصية دي»",b:["قدم الشخصية بجملة واحدة مشهورة","اعرض 3 مواقف سريعة ليها","اسأل الجمهور: عندكم مين في البيت؟"]},
+      {t:"رد فعل من غير كلام",h:"«وشي قال كل حاجة»",b:["ابدأ بالموقف الصادم","خلي الكاميرا على وشك وانت ساكت","اختم بجملة واحدة قاتلة"]},
+      {t:"لو الحاجات بتتكلم",h:"«لو موبايلك يقدر يتكلم هيقولك إيه؟»",b:["ادّي صوت وشخصية للحاجة","اعمل حوار قصير مضحك بينك وبينها","اختم بمفاجأة في آخر جملة"]},
+      {t:"تحدي متضحكش",h:"«لو ضحكت، انت خسران»",b:["ابدأ بأسهل نكتة واصعد تدريجيًا","حط عدّاد على الشاشة","اطلب من الجمهور يقول وصل لحد فين"]}
+    ]
+  },
+  food:{ name:"أكل", icon:"food", color:"#dc2626", def:"الأكلة دي",
+    hint:"مثال: كشري، طاجن مكرونة، ساندويتش كبدة…",
+    hooks:[
+      "{t} دي مش أكلة… دي تجربة كاملة",
+      "لو جعان، متكملش الفيديو ده",
+      "أول قضمة من {t} هتنسيك كل حاجة",
+      "سر {t} اللي محدش بيقولهولك",
+      "جربت {t} في أماكن كتير، بس دي حاجة تانية",
+      "الريحة لوحدها كانت كفاية توقفني",
+      "دي الأكلة اللي تستاهل تسافر عشانها",
+      "استنى تشوف اللي جواها… هتتصدم",
+      "{t} على أصولها، زي ما الكتاب بيقول",
+      "بمكونات بسيطة عملنا حاجة عظيمة",
+      "دي مش وصفة، دي وصفة سعادة",
+      "لو بتحب الأكل بجد، الفيديو ده معمول عشانك"
+    ],
+    lines:[
+      "الأكل الحلو بيجمع الناس حوالين ترابيزة واحدة",
+      "كل أكلة ليها حكاية، وحكاية دي تستاهل تتحكي",
+      "الطعم الحقيقي بيبان من أول قضمة",
+      "في أكلات بتتشبع منها، وفي أكلات بتتحب",
+      "أحلى لحظة هي لحظة ما الأكلة تنزل قدامك سخنة",
+      "الأكل المصري ملوش منافس لما يتعمل بحب",
+      "سر أي أكلة ناجحة: مكونات نضيفة وقلب حاضر",
+      "الجوع أحسن بهارات، بس الأكلة دي مش محتاجاه",
+      "كل بيت مصري عنده نسخته الخاصة من الأكلة دي",
+      "اللي بيطبخ بحب، أكله بيبان عليه",
+      "أكلة بسيطة ممكن تعمل يومك كله",
+      "الطعم اللي يخليك تقفل عينيك وانت بتاكل"
+    ],
+    questions:[
+      "انت فريق إيه في الأكلة دي؟",
+      "أحلى مكان جربتها فيه كان فين؟",
+      "بتحبها حارة ولا من غير شطة؟",
+      "لو هتضيف مكون واحد، هيكون إيه؟",
+      "دي تتاكل على الفطار ولا الغدا؟",
+      "مين في البيت بيعملها أحلى؟",
+      "تقييمك ليها من 10؟",
+      "أعملها تاني بنسخة مختلفة ولا كده تمام؟"
+    ],
+    ctas:[
+      "احفظ الوصفة عشان تجربها في البيت",
+      "ابعتها للي هيعزمك عليها",
+      "اكتب في الكومنتات أكتر أكلة نفسك نجربها",
+      "تابعنا عشان كل يوم أكلة جديدة",
+      "اعمل منشن لصاحبك الأكيل",
+      "شاركها مع اللي بيحب الأكل زيك",
+      "لو جوعت وانت بتتفرج، دوس لايك",
+      "قولنا نجرب إيه المرة الجاية"
+    ],
+    tags:{
+      core:["#أكل","#أكل_مصري","#وصفات","#طبخ","#food","#foodie","#أكلات","#مطبخ"],
+      trend:["#ترند","#اكسبلور","#ريلز","#fyp","#viral","#foodtok","#أكل_الشارع","#جوعان"],
+      niche:["#وصفات_سهلة","#أكل_بيتي","#مطبخ_مصري","#وصفة_اليوم","#أكلات_شعبية","#طبخ_في_البيت","#سر_الوصفة"]
+    },
+    ideas:[
+      {t:"أول قضمة",h:"«استنى تشوف وشي بعد أول قضمة»",b:["ابدأ بلقطة قريبة للأكلة وهي بتتفتح","خد القضمة وسيب رد الفعل طبيعي","اختم بتقييم صريح من 10"]},
+      {t:"وصفة في 30 ثانية",h:"«أكلة كاملة في نص دقيقة»",b:["اعرض المكونات في لقطة واحدة سريعة","كل خطوة في ثانيتين بإيقاع سريع","اختم بلقطة النتيجة النهائية الشهية"]},
+      {t:"أرخص أكلة شبعانة",h:"«تشبعك وبأقل تكلفة ممكنة»",b:["ابدأ بعرض السعر على الشاشة","ورّي الكمية والحجم الحقيقي","اسأل الجمهور عن أرخص أكلة يعرفوها"]},
+      {t:"سر المحلات",h:"«ليه أكل المحلات أحلى؟ السر هنا»",b:["ابدأ بالسؤال اللي في دماغ الكل","اكشف خطوة واحدة بسيطة بتفرق","جرّبها قدام الكاميرا وقارن النتيجة"]},
+      {t:"تحدي أكل",h:"«هقدر أخلص ده كله؟»",b:["اعرض التحدي والحجم في أول ثانية","صوّر التقدم بعدّاد وقت","اختم بالنتيجة ورد فعل حقيقي"]},
+      {t:"أكلة من كل محافظة",h:"«أكلة النهاردة من قلب الصعيد»",b:["ابدأ باسم المحافظة والأكلة","احكي حكايتها في جملة واحدة","ادوق وقيّم واطلب ترشيح المحافظة الجاية"]}
+    ]
+  },
+  tech:{ name:"تقنية", icon:"chip", color:"#0891b2", def:"الأداة دي",
+    hint:"مثال: أداة ذكاء اصطناعي، تطبيق مجاني، حيلة موبايل…",
+    hooks:[
+      "{t} هتوفر عليك ساعات كل أسبوع",
+      "أغلب الناس متعرفش إن {t} موجودة أصلًا",
+      "جربت {t} لمدة أسبوع، والنتيجة صدمتني",
+      "لو بتشتغل من الموبايل، الفيديو ده هيغيّر يومك",
+      "حيلة بسيطة في {t} محدش بيستخدمها",
+      "ده أذكى استخدام شفته لـ{t} لحد دلوقتي",
+      "متدفعش فلوس قبل ما تشوف البديل المجاني ده",
+      "{t} بتعمل في دقيقة اللي كان بياخد منك ساعة",
+      "الخاصية دي مخبية في موبايلك وانت متعرفش",
+      "لو عرفتها بدري، كنت وفرت على نفسي كتير",
+      "دي مش دعاية، دي تجربة حقيقية",
+      "استنى للآخر عشان أهم نقطة في الآخر"
+    ],
+    lines:[
+      "التقنية الحلوة هي اللي بتسهل حياتك مش بتعقدها",
+      "أداة واحدة صح ممكن تغيّر طريقة شغلك كلها",
+      "الذكاء مش إنك تشتغل أكتر، إنك تشتغل أذكى",
+      "كل يوم في أداة جديدة، بس القليل اللي يستاهل وقتك",
+      "الموبايل اللي في إيدك أقوى مما تتخيل",
+      "اللي بيتعلم بسرعة هو اللي بيكسب في الزمن ده",
+      "مش لازم تكون مبرمج عشان تستفيد من الذكاء الاصطناعي",
+      "أحلى أدوات هي اللي بتشتغل من غير ما تحس بيها",
+      "جرب بنفسك قبل ما تحكم، التجربة خير دليل",
+      "الوقت اللي بتوفره النهاردة هو ربحك بكرة",
+      "التقنية بتتطور بسرعة، واللي بيقف بيتأخر",
+      "بساطة الاستخدام أهم من كتر المميزات"
+    ],
+    questions:[
+      "كنت تعرف الأداة دي قبل كده؟",
+      "هتجربها ولا شايفها مش ليك؟",
+      "إيه أكتر أداة غيّرت شغلك؟",
+      "تحب أعمل شرح مفصل ليها؟",
+      "مجاني كده كفاية ولا النسخة المدفوعة تستاهل؟",
+      "إيه المشكلة اللي نفسك تلاقيلها حل؟",
+      "تقييمك للأداة دي من 10؟",
+      "أجرب إيه المرة الجاية؟"
+    ],
+    ctas:[
+      "احفظ الفيديو عشان ترجعله وقت ما تحتاجه",
+      "ابعتها لصاحبك اللي بيشتغل من الموبايل",
+      "اكتب في الكومنتات لو عايز اللينك",
+      "تابعنا عشان كل يوم أداة جديدة",
+      "شاركها مع فريقك في الشغل",
+      "لو استفدت، دوس لايك وخلينا نكمل",
+      "قولنا تجربتك بعد ما تجربها",
+      "اعمل منشن للي بيضيع وقته في الشغل اليدوي"
+    ],
+    tags:{
+      core:["#تقنية","#ذكاء_اصطناعي","#تطبيقات","#تكنولوجيا","#AI","#tech","#أدوات"],
+      trend:["#ترند","#اكسبلور","#ريلز","#fyp","#viral","#حيل_تقنية","#techtok","#جديد_التقنية"],
+      niche:["#أدوات_مجانية","#شغل_من_الموبايل","#إنتاجية","#تطبيقات_مفيدة","#شرح_تقني","#حيل_الموبايل","#صناع_المحتوى"]
+    },
+    ideas:[
+      {t:"أداة واحدة في 30 ثانية",h:"«الأداة دي هتغيّر شغلك»",b:["ابدأ بالمشكلة اللي بتحلها في جملة","ورّي النتيجة قبل الشرح","اختم بخطوة البداية في ثانية واحدة"]},
+      {t:"قبل وبعد",h:"«شوف الفرق بنفسك»",b:["اعرض الطريقة القديمة البطيئة","اعرض الطريقة الجديدة بنفس المهمة","حط الوقتين جنب بعض على الشاشة"]},
+      {t:"3 حيل مخبية",h:"«الحيلة التالتة هي الأقوى»",b:["ابدأ بحيلة سريعة تشد الانتباه","اصعد بالأقوى تدريجيًا","سيب الأقوى للآخر عشان يكملوا"]},
+      {t:"غلطات بتضيع وقتك",h:"«بتعمل الغلطة دي كل يوم وانت مش واخد بالك»",b:["ابدأ بالغلطة الأكثر انتشارًا","ورّي البديل الصح فورًا","اختم بسؤال عن غلطات تانية"]},
+      {t:"مجاني مقابل مدفوع",h:"«متدفعش قبل ما تشوف ده»",b:["اعرض سعر الأداة المدفوعة","جرّب البديل المجاني قدام الكاميرا","قارن النتيجة بصراحة"]},
+      {t:"تحدي الدقيقة الواحدة",h:"«هخلص المهمة دي في دقيقة»",b:["شغّل عدّاد على الشاشة","اشتغل بسرعة حقيقية من غير مونتاج مخادع","اختم بالنتيجة والوقت الفعلي"]}
+    ]
+  },
+  movies:{ name:"أفلام", icon:"film", color:"#7c3aed", def:"الفيلم ده",
+    hint:"مثال: فيلم جديد، نهاية صادمة، مشهد أيقوني…",
+    hooks:[
+      "{t} من الأفلام اللي بتفضل في دماغك بعد ما تخلص",
+      "من غير حرق… {t} يستاهل وقتك ولا لأ؟",
+      "مشهد واحد في {t} كان كفاية يخليني أكمله للآخر",
+      "لو بتحب الأفلام اللي بتفاجئك، ركز معايا",
+      "النهاية دي محدش كان متوقعها خالص",
+      "{t} أثبت إن القصة الحلوة أهم من أي مؤثرات",
+      "دخلت الفيلم بتوقعات قليلة وطلعت مبهور",
+      "في تفصيلة صغيرة في {t} غيّرت فهمي للفيلم كله",
+      "ده مش مجرد فيلم، دي تجربة",
+      "أداء تمثيلي يخليك تنسى إن ده تمثيل أصلًا",
+      "لو فاتك {t}، فاتك كتير",
+      "استنى لآخر الفيديو عشان أقولك رأيي الصريح"
+    ],
+    lines:[
+      "الفيلم الحلو هو اللي يعيش معاك بعد ما الشاشة تطفي",
+      "القصة الصادقة بتوصل أسرع من أي مؤثرات",
+      "أحلى الأفلام هي اللي تخليك تفكر وانت راجع البيت",
+      "التمثيل الحقيقي بيبان في الصمت قبل الكلام",
+      "كل مشهد محسوب، وكل تفصيلة ليها معنى",
+      "السينما لما بتتعمل بحب، بتبان في كل كادر",
+      "في أفلام بتتشاف مرة، وفي أفلام بتتعاد كل سنة",
+      "البطل الحقيقي في الفيلم ده هو الحكاية نفسها",
+      "الإخراج الذكي بيخليك تحس من غير ما يشرح",
+      "أقوى لحظات الفيلم كانت أهدى لحظاته",
+      "الفن الحقيقي بيختلف عليه الناس، وده سر قوته",
+      "نهاية واحدة صح ممكن ترفع فيلم كامل"
+    ],
+    questions:[
+      "شفته ولا لسه على قائمتك؟",
+      "تقييمك ليه من 10؟",
+      "إيه أكتر مشهد علق معاك؟",
+      "تتفق مع رأيي ولا شايفه مبالغ فيه؟",
+      "مين كان نجم الفيلم الحقيقي؟",
+      "يستاهل جزء تاني ولا كفاية كده؟",
+      "إيه الفيلم اللي نفسك نتكلم عنه المرة الجاية؟",
+      "لو هتوصفه في كلمة واحدة، هتقول إيه؟"
+    ],
+    ctas:[
+      "احفظ الفيديو في قائمة المشاهدة بتاعتك",
+      "ابعتها لصاحبك اللي بيحب السينما",
+      "اكتب رأيك في الكومنتات من غير حرق",
+      "تابعنا عشان ترشيحات كل أسبوع",
+      "شاركها مع اللي هتتفرج معاه",
+      "لو عجبك الترشيح دوس لايك",
+      "قولنا فيلمك المفضل وهنرشحلك شبهه",
+      "اعمل منشن للي بيقول مفيش أفلام حلوة"
+    ],
+    tags:{
+      core:["#أفلام","#سينما","#فيلم","#movies","#cinema","#ترشيحات_أفلام","#مشاهدة"],
+      trend:["#ترند","#اكسبلور","#ريلز","#fyp","#viral","#movietok","#فيلم_اليوم","#جديد_السينما"],
+      niche:["#مراجعة_فيلم","#بدون_حرق","#عشاق_السينما","#أفلام_تستحق_المشاهدة","#نقد_سينمائي","#سهرة_فيلم","#قائمة_مشاهدة"]
+    },
+    ideas:[
+      {t:"ترشيح في 20 ثانية",h:"«فيلم الليلة جاهز، من غير ما تدور»",b:["ابدأ بنوع الفيلم ومزاجه في جملة","قول ليه يستاهل من غير حرق","اختم بتقييمك وعدد الدقائق"]},
+      {t:"تفصيلة محدش خد باله منها",h:"«ركز في المشهد ده كويس»",b:["اعرض المشهد من غير شرح الأول","جمّد الصورة واشر على التفصيلة","اشرح معناها في جملة واحدة"]},
+      {t:"أفلام شبه فيلمك المفضل",h:"«لو حبيت الفيلم ده، هتحب دول»",b:["ابدأ بالفيلم المشهور اللي الكل يعرفه","رشح 3 بدائل بترتيب تصاعدي","اختم بأقوى ترشيح"]},
+      {t:"نهاية بديلة",h:"«تخيل لو الفيلم خلص كده…»",b:["اعرض النهاية الأصلية باختصار ومن غير حرق كامل","اقترح نهاية بديلة منطقية","اسأل الجمهور: أي نهاية أحلى؟"]},
+      {t:"تقييم صريح من غير مجاملة",h:"«هقول رأيي بصراحة حتى لو زعل ناس»",b:["ابدأ بالحكم النهائي في أول ثانية","ادعم رأيك بمثالين سريعين","اختم بسؤال يفتح نقاش"]},
+      {t:"مشهد أيقوني",h:"«المشهد ده دخل التاريخ»",b:["ابدأ بأقوى ثانية في المشهد","احكي كواليسه في جملتين","اسأل: إيه مشهدك الأيقوني؟"]}
+    ]
+  }
+};
+
+var MOODS = {
+  hype:{name:"حماسي", open:["يلا بينا!","استعدوا…","دي لحظة الحماس الحقيقي","الطاقة دي مش طبيعية","من هنا تبدأ الحكاية"],
+    close:["واللي جاي أقوى بكتير","دي البداية بس، استنوا الجاي","الحماس لسه بيبدأ","خليك جاهز للجاي لأنه أكبر","مش هنوقف هنا"]},
+  funny:{name:"مضحك", open:["أنا مش قادر أبطل ضحك","استنى بس هتفهم","دي مش نكتة، ده واقع","حاول متضحكش… مستحيل","أنا حذرتك من الأول"],
+    close:["أنا لسه بضحك لحد دلوقتي","لو ماضحكتش راجع نفسك","دي آخر مرة أعمل كده… غالبًا","الضحك ده كان محتاج يتوثق","كفاية ضحك، نكمل بكرة"]},
+  bold:{name:"جريء", open:["هقولها بصراحة ومن غير تجميل","رأي ممكن يزعل ناس كتير","محدش بيجرؤ يقول كده، فأنا هقوله","الحقيقة أوقات بتوجع","خلينا نتكلم بجد بقى"],
+    close:["ده رأيي ومش هغيره","اللي عنده رأي تاني يكتبه","الصراحة أريح من المجاملة","كده أنا قلت اللي عندي","النقاش مفتوح، بس باحترام"]},
+  calm:{name:"هادي", open:["خد نفس عميق وركز معايا","بهدوء كده، شوف الجمال ده","أحيانًا البساطة هي كل حاجة","لحظة هدوء في وسط الزحمة","من غير دوشة، خلينا نستمتع"],
+    close:["أحيانًا الهدوء بيقول أكتر من الكلام","خلي اللحظة دي معاك شوية","بساطة تريح القلب","دي لحظة تستاهل تتخزن","سلام داخلي في صورة فيديو"]},
+  emotional:{name:"عاطفي", open:["الكلام ده من القلب","في لحظات بتلمس الروح","دموعي كانت قريبة وأنا بصور","دي مش مجرد لحظة، دي ذكرى","القلب بيحس قبل العقل"],
+    close:["الذكريات الحلوة عمرها ما بتموت","ربنا يديم اللحظات دي علينا","دي لحظة هتفضل محفورة","الحب بيبان في التفاصيل الصغيرة","شكرًا لكل لحظة حلوة عشناها"]},
+  curious:{name:"فضولي", open:["سؤال محيرني من زمان…","عمرك سألت نفسك ليه؟","استنى، في حاجة غريبة هنا","السر اللي محدش بيحكي عنه","ركز كويس وهتلاحظ حاجة"],
+    close:["لسه في أسئلة أكتر من الإجابات","فكر فيها وقولي وصلت لإيه","الحكاية لسه مخلصتش","مين عنده تفسير للي حصل؟","الجزء الجاي هيجاوب على كل حاجة"]}
+};
+
+var PLATFORMS = {
+  instagram:{name:"انستجرام", tags:14, note:"هاشتاجات كاملة للوصول",
+    ctas:["احفظ البوست وارجعله وقت ما تحتاجه","ابعتها في رسالة للي هيحبها","تابع الحساب عشان الجديد يوصلّك أول بأول"]},
+  tiktok:{name:"تيك توك", tags:6, note:"هاشتاجات مركزة للترند",
+    ctas:["اعمل دويتو وقولي رأيك","اكتب في الكومنتات وأنا هرد عليك","تابعني عشان الجزء الجاي"]},
+  facebook:{name:"فيسبوك", tags:5, note:"نص أطول للنقاش والمشاركة",
+    ctas:["شارك البوست مع صحابك وخلي النقاش يكبر","اكتب رأيك في تعليق وخلينا نتناقش","اعمل منشن للي يهمه الموضوع"]},
+  youtube:{name:"يوتيوب شورتس", tags:8, note:"عنوان قصير وهاشتاجات بحث",
+    ctas:["اشترك في القناة عشان يوصلك كل جديد","شوف الفيديو الكامل على القناة","فعّل الجرس عشان متفتكش حاجة"]},
+  x:{name:"إكس", tags:3, note:"مختصر وحاد",
+    ctas:["ريبوست عشان توصل لغيرك","رد برأيك في كلمة واحدة","تابعني للمزيد"]}
+};
+
+/* ================= الحالة ================= */
+var state = { cat:"football", plat:"instagram", mood:"hype", tab:"captions" };
+var ideaCursor = {};         // تدوير أفكار الريلز
+var currentItems = [];       // عناصر العرض الحالي للنسخ الكلي
+var FAV_KEY = "caption-tool-favorites-v1";
+var favorites = loadFavs();
+
+function loadFavs(){
+  try{ var raw = localStorage.getItem(FAV_KEY); var arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr : []; }
+  catch(e){ return []; }
+}
+function saveFavs(){
+  try{ localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); }catch(e){}
+  renderFavBadge();
+}
+function renderFavBadge(){
+  var b = document.getElementById("favBadge");
+  b.hidden = favorites.length === 0;
+  b.textContent = favorites.length;
+}
+function isFav(text){ return favorites.some(function(f){ return f.text === text; }); }
+function toggleFav(type, text, meta){
+  var i = favorites.findIndex(function(f){ return f.text === text; });
+  if(i >= 0){ favorites.splice(i,1); toast("اتشالت من المفضلة"); }
+  else{
+    favorites.unshift({ id:Date.now()+"-"+Math.random().toString(36).slice(2,7), type:type, text:text, meta:meta, ts:Date.now() });
+    toast("اتحفظت في المفضلة");
+  }
+  saveFavs();
+}
+
+/* ================= أدوات ================= */
+function $(id){ return document.getElementById(id); }
+function rand(n){ return Math.floor(Math.random()*n); }
+function pick(arr){ return arr[rand(arr.length)]; }
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=rand(i+1); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function esc(s){
+  return String(s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+var toastTimer = null;
+function toast(msg){
+  $("toastText").textContent = msg;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ $("toast").classList.remove("show"); }, 2200);
+}
+function copyText(text, msg){
+  function done(){ toast(msg || "اتنسخ، الصقه على طول"); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){ toast("النسخ منفعش، حدد النص وانسخه يدوي"); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
+}
+function topic(){
+  var v = $("topic").value.trim();
+  return v || CATS[state.cat].def;
+}
+function fill(s){ return s.split("{t}").join(topic()); }
+function metaLabel(){
+  return CATS[state.cat].name + " • " + PLATFORMS[state.plat].name + " • " + MOODS[state.mood].name;
+}
+
+/* ================= الهاشتاجات ================= */
+function buildTags(kind){
+  var pool = CATS[state.cat].tags;
+  var count = PLATFORMS[state.plat].tags;
+  var list;
+  if(kind === "trend") list = shuffle(pool.trend).concat(shuffle(pool.core));
+  else if(kind === "niche") list = shuffle(pool.niche).concat(shuffle(pool.core));
+  else list = shuffle(pool.core).concat(shuffle(pool.trend)).concat(shuffle(pool.niche));
+  var seen = {}, out = [];
+  for(var i=0;i<list.length && out.length<count;i++){
+    if(!seen[list[i]]){ seen[list[i]] = 1; out.push(list[i]); }
+  }
+  return out.join(" ");
+}
+
+/* ================= توليد الكابشنات ================= */
+var PATTERNS = [
+  function(c){ return [c.h, c.l, c.q]; },
+  function(c){ return [c.mo + " " + c.h, c.q]; },
+  function(c){ return [c.h, c.cta]; },
+  function(c){ return [c.q, c.l, c.cta]; },
+  function(c){ return [c.h, c.l, c.mc]; },
+  function(c){ return [c.mo, c.l, c.q, c.pc]; },
+  function(c){ return [c.h]; },
+  function(c){ return [c.l, c.q]; },
+  function(c){ return [c.h, c.q, c.pc]; },
+  function(c){ return [c.mo + " " + c.h, c.l, c.cta]; },
+  function(c){ return [c.q, c.cta]; },
+  function(c){ return [c.h, c.mc, c.pc]; },
+  function(c){ return [c.mo, c.h, c.l, c.q]; },
+  function(c){ return [c.l, c.mc, c.cta]; }
+];
+var PATTERN_NAMES = ["سؤال يفتح نقاش","بداية صادمة","دعوة مباشرة","فضول + تفاعل","حكاية قصيرة","مزاج + سؤال","ضربة واحدة","جملة تعلق في الذهن","تفاعل كامل","حماس متصاعد","سؤال سريع","خاتمة قوية","سرد مشوق","إحساس + دعوة"];
+
+/* سحب من غير تكرار: كل مكوّن (افتتاحية/سطر/سؤال/دعوة/قالب) بيطلع مرة واحدة
+   لحد ما بدائله تخلص، وبعدين يتعاد خلطه من غير ما يكرر آخر واحد طلع */
+var decks = {};
+function draw(deckKey, arr){
+  var d = decks[deckKey];
+  if(!d || !d.pool.length){
+    var idx = shuffle(arr.map(function(_, i){ return i; }));
+    if(d && arr.length > 1 && idx[idx.length-1] === d.last){
+      var t = idx[0]; idx[0] = idx[idx.length-1]; idx[idx.length-1] = t;
+    }
+    d = decks[deckKey] = { pool: idx, last: d ? d.last : -1 };
+  }
+  var i = d.pool.pop();
+  d.last = i;
+  return arr[i];
+}
+function genCaption(){
+  var cat = CATS[state.cat], mood = MOODS[state.mood], plat = PLATFORMS[state.plat];
+  var base = state.cat+"|"+state.mood+"|"+state.plat;
+  var pi = draw(base+"|pattern", PATTERNS.map(function(_, i){ return i; }));
+  var ctx = {
+    h: fill(draw(state.cat+"|hooks", cat.hooks)),
+    l: draw(state.cat+"|lines", cat.lines),
+    q: draw(state.cat+"|questions", cat.questions),
+    cta: draw(state.cat+"|ctas", cat.ctas),
+    mo: draw(state.mood+"|open", mood.open),
+    mc: draw(state.mood+"|close", mood.close),
+    pc: draw(state.plat+"|ctas", plat.ctas)
+  };
+  var lines = PATTERNS[pi](ctx).filter(Boolean);
+  /* فيسبوك بيحب النص الأطول: زوّد سطر لو الكابشن قصير */
+  if(state.plat === "facebook" && lines.length < 3) lines.splice(1,0,ctx.l);
+  /* إكس مختصر: سطرين بالكتير */
+  if(state.plat === "x" && lines.length > 2) lines = lines.slice(0,2);
+  return { text: lines.join("\n"), kind: PATTERN_NAMES[pi], tags: buildTags("balanced") };
+}
+
+/* ================= العرض ================= */
+function favBtn(type, text, meta){
+  var on = isFav(text);
+  return '<button class="act fav'+(on?" on":"")+'" data-fav aria-label="حفظ في المفضلة" aria-pressed="'+on+'">'+ICONS.heart+'</button>';
+}
+function bindCard(card, type, fullText, meta, parts){
+  var copyBtn = card.querySelector("[data-copy]");
+  if(copyBtn) copyBtn.addEventListener("click", function(){ copyText(fullText); });
+  var copyPart = card.querySelector("[data-copy-part]");
+  if(copyPart && parts) copyPart.addEventListener("click", function(){ copyText(parts.text, "اتنسخ الكابشن من غير الهاشتاجات"); });
+  var copyTags = card.querySelector("[data-copy-tags]");
+  if(copyTags && parts) copyTags.addEventListener("click", function(){ copyText(parts.tags, "اتنسخت الهاشتاجات"); });
+  var fav = card.querySelector("[data-fav]");
+  if(fav) fav.addEventListener("click", function(){
+    toggleFav(type, fullText, meta);
+    var on = isFav(fullText);
+    fav.classList.toggle("on", on);
+    fav.setAttribute("aria-pressed", on);
+    if(state.tab === "favs") render();
+  });
+}
+
+function renderCaptions(){
+  var box = $("results"); box.innerHTML = ""; currentItems = [];
+  for(var i=0;i<6;i++){
+    (function(item, idx){
+      var full = item.text + "\n\n" + item.tags;
+      currentItems.push(full);
+      var card = document.createElement("article");
+      card.className = "card"; card.style.animationDelay = (idx*60)+"ms";
+      card.innerHTML =
+        '<div class="card-top"><span class="kind">'+esc(item.kind)+'</span><span class="chars">'+full.length+' حرف</span></div>'+
+        '<p class="cap-text">'+esc(item.text)+'</p>'+
+        '<p class="cap-tags">'+esc(item.tags)+'</p>'+
+        '<div class="card-actions">'+
+          '<button class="act main" data-copy>'+ICONS.copy+'نسخ الكل</button>'+
+          '<button class="act" data-copy-part>الكابشن بس</button>'+
+          '<button class="act" data-copy-tags>الهاشتاجات</button>'+
+          favBtn("كابشن", full, metaLabel())+
+        '</div>';
+      box.appendChild(card);
+      bindCard(card, "كابشن", full, metaLabel(), item);
+    })(genCaption(), i);
+  }
+}
+
+function renderTags(){
+  var box = $("results"); box.innerHTML = ""; currentItems = [];
+  var sets = [
+    {kind:"balanced", title:"متوازنة", desc:"مزيج أساسي وترند ونيش — الاختيار الآمن"},
+    {kind:"trend", title:"ركوب الترند", desc:"للوصول السريع واكتشاف جمهور جديد"},
+    {kind:"niche", title:"نيش متخصصة", desc:"لجمهور مهتم فعلًا وتفاعل أعلى"}
+  ];
+  sets.forEach(function(s, idx){
+    var tags = buildTags(s.kind);
+    currentItems.push(tags);
+    var card = document.createElement("article");
+    card.className = "card"; card.style.animationDelay = (idx*60)+"ms";
+    card.innerHTML =
+      '<div class="card-top"><span class="kind">'+esc(s.title)+'</span><span class="chars">'+tags.split(" ").length+' هاشتاج</span></div>'+
+      '<p class="cap-text" style="font-size:15px;color:var(--muted)">'+esc(s.desc)+'</p>'+
+      '<p class="cap-tags" style="font-size:15.5px">'+esc(tags)+'</p>'+
+      '<div class="card-actions">'+
+        '<button class="act main" data-copy>'+ICONS.copy+'نسخ الهاشتاجات</button>'+
+        favBtn("هاشتاجات", tags, metaLabel())+
+      '</div>';
+    box.appendChild(card);
+    bindCard(card, "هاشتاجات", tags, metaLabel(), null);
+  });
+}
+
+function renderIdeas(){
+  var box = $("results"); box.innerHTML = ""; currentItems = [];
+  var ideas = CATS[state.cat].ideas;
+  var key = state.cat;
+  if(ideaCursor[key] === undefined) ideaCursor[key] = rand(ideas.length);
+  for(var i=0;i<4;i++){
+    (function(idea, idx){
+      var hook = idea.h;
+      var full = "فكرة ريلز: " + idea.t + "\nالبداية (أول 3 ثواني): " + hook + "\n" +
+        idea.b.map(function(b,n){ return (n+1)+". "+b; }).join("\n") +
+        "\nالدعوة في الآخر: " + pick(CATS[state.cat].ctas);
+      currentItems.push(full);
+      var card = document.createElement("article");
+      card.className = "card"; card.style.animationDelay = (idx*60)+"ms";
+      card.innerHTML =
+        '<div class="card-top"><span class="kind">فكرة ريلز</span><span class="chars">'+esc(CATS[state.cat].name)+'</span></div>'+
+        '<h3 class="idea-title">'+esc(idea.t)+'</h3>'+
+        '<p class="idea-hook"><b>أول 3 ثواني:</b> '+esc(hook)+'</p>'+
+        '<ol class="beats">'+ idea.b.map(function(b,n){
+            return '<li><span class="n">'+(n+1)+'</span><span>'+esc(b)+'</span></li>';
+          }).join("") +'</ol>'+
+        '<div class="card-actions">'+
+          '<button class="act main" data-copy>'+ICONS.copy+'نسخ الفكرة</button>'+
+          favBtn("فكرة ريلز", full, metaLabel())+
+        '</div>';
+      box.appendChild(card);
+      bindCard(card, "فكرة ريلز", full, metaLabel(), null);
+    })(ideas[(ideaCursor[key]+i) % ideas.length], i);
+  }
+  ideaCursor[key] = (ideaCursor[key] + 4) % ideas.length;
+}
+
+function renderFavs(){
+  var box = $("results"); box.innerHTML = ""; currentItems = [];
+  if(!favorites.length){
+    box.innerHTML = '<div class="empty" style="grid-column:1/-1"><span class="big">لسه مفيش مفضلة</span>دوس على القلب في أي كابشن أو فكرة تعجبك وهتتحفظ هنا على جهازك.</div>';
+    return;
+  }
+  favorites.forEach(function(f, idx){
+    currentItems.push(f.text);
+    var card = document.createElement("article");
+    card.className = "card"; card.style.animationDelay = (idx*40)+"ms";
+    card.innerHTML =
+      '<div class="card-top"><span class="kind">'+esc(f.type)+'</span><span class="chars">'+esc(f.meta||"")+'</span></div>'+
+      '<p class="cap-text" style="font-size:15.5px">'+esc(f.text)+'</p>'+
+      '<div class="card-actions">'+
+        '<button class="act main" data-copy>'+ICONS.copy+'نسخ</button>'+
+        '<button class="act danger" data-del>'+ICONS.trash+'حذف</button>'+
+      '</div>';
+    box.appendChild(card);
+    card.querySelector("[data-copy]").addEventListener("click", function(){ copyText(f.text); });
+    card.querySelector("[data-del]").addEventListener("click", function(){
+      favorites = favorites.filter(function(x){ return x.id !== f.id; });
+      saveFavs(); toast("اتحذفت من المفضلة"); render();
+    });
+  });
+}
+
+var TAB_UI = {
+  captions:{ title:"كابشنات جاهزة", gen:"ولّد 6 كابشنات جديدة" },
+  tags:{ title:"مجموعات هاشتاجات", gen:"خلّط هاشتاجات جديدة" },
+  ideas:{ title:"أفكار ريلز جاهزة للتصوير", gen:"هات 4 أفكار تانية" },
+  favs:{ title:"المفضلة بتاعتك", gen:"" }
+};
+function render(){
+  var ui = TAB_UI[state.tab];
+  $("resultsTitle").textContent = ui.title;
+  $("resultsSub").textContent = state.tab === "favs"
+    ? (favorites.length ? favorites.length + " عنصر محفوظ على جهازك" : "احفظ اللي يعجبك بالقلب")
+    : metaLabel() + " • " + PLATFORMS[state.plat].note;
+  var btn = $("generateBtn");
+  btn.hidden = state.tab === "favs";
+  btn.innerHTML = ICONS.dice + "<span>" + ui.gen + "</span>";
+  $("copyAllBtn").hidden = state.tab === "favs" && !favorites.length;
+  $("clearFavsBtn").hidden = !(state.tab === "favs" && favorites.length);
+  if(state.tab === "captions") renderCaptions();
+  else if(state.tab === "tags") renderTags();
+  else if(state.tab === "ideas") renderIdeas();
+  else renderFavs();
+}
+
+/* ================= بناء أزرار الاختيار ================= */
+function buildChips(containerId, data, key, withIcon){
+  var box = $(containerId); box.innerHTML = "";
+  Object.keys(data).forEach(function(k){
+    var item = data[k];
+    var b = document.createElement("button");
+    b.className = "chip" + (withIcon ? " cat" : "");
+    b.setAttribute("aria-pressed", state[key] === k);
+    if(item.color) b.style.setProperty("--cat", item.color);
+    b.innerHTML = (withIcon && item.icon ? ICONS[item.icon] : "") + "<span>" + esc(item.name) + "</span>";
+    b.addEventListener("click", function(){
+      state[key] = k;
+      Array.prototype.forEach.call(box.children, function(c){ c.setAttribute("aria-pressed","false"); });
+      b.setAttribute("aria-pressed","true");
+      if(key === "cat") updateTopicHint();
+      render();
+    });
+    box.appendChild(b);
+  });
+}
+function updateTopicHint(){
+  $("topicHint").textContent = CATS[state.cat].hint;
+  $("topic").placeholder = "موضوع الفيديو (اختياري) — مثال: " + CATS[state.cat].hint.replace("مثال: ","").split("،")[0];
+}
+
+/* ================= الأحداث ================= */
+document.querySelectorAll(".tab").forEach(function(tab){
+  tab.addEventListener("click", function(){
+    state.tab = tab.getAttribute("data-tab");
+    document.querySelectorAll(".tab").forEach(function(t){ t.setAttribute("aria-selected", t === tab); });
+    render();
+  });
+});
+$("generateBtn").addEventListener("click", function(){
+  render();
+  toast("تركيبات جديدة جاهزة");
+});
+$("copyAllBtn").addEventListener("click", function(){
+  if(!currentItems.length){ toast("مفيش حاجة تتنسخ دلوقتي"); return; }
+  copyText(currentItems.join("\n\n———\n\n"), "اتنسخ الكل مرة واحدة");
+});
+$("clearFavsBtn").addEventListener("click", function(){
+  favorites = []; saveFavs(); toast("المفضلة اتمسحت كلها"); render();
+});
+var topicTimer = null;
+$("topic").addEventListener("input", function(){
+  clearTimeout(topicTimer);
+  topicTimer = setTimeout(render, 450);
+});
+$("topic").addEventListener("keydown", function(e){
+  if(e.key === "Enter"){ e.preventDefault(); render(); $("topic").blur(); }
+});
+
+/* ================= البداية ================= */
+buildChips("catChips", CATS, "cat", true);
+buildChips("platChips", PLATFORMS, "plat", false);
+buildChips("moodChips", MOODS, "mood", false);
+updateTopicHint();
+renderFavBadge();
+render();
+</script>
+</body>
+</html>
